@@ -188,7 +188,7 @@ export const AbzPlanCanvas: React.FC<AbzPlanCanvasProps> = ({
               别用一条“死规划”赌未来：同时备好 A / B / Z 三条线
             </h3>
             <p className="text-xs text-slate-600 mt-1 leading-relaxed max-w-3xl">
-              高一到大学毕业还有 7 年，成绩会波动、行业会冷暖交替。同时写清{' '}
+              从中学升学到步入职场跨度多年，成绩会波动、行业会冷暖交替。同时写清{' '}
               <strong className="text-indigo-700">Plan A（冲刺上限）</strong>、
               <strong className="text-teal-700">Plan B（顺滑备选）</strong> 和{' '}
               <strong className="text-slate-800">Plan Z（安全兜底）</strong>

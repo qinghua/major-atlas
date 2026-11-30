@@ -22,15 +22,18 @@ import {
   ABZSlotKey,
   CheapTestOutcome,
   CheapTestRecord,
+  GradeStage,
   NodeType,
   SelectedNode,
   UserNote,
 } from '../types/graph';
 import { ABZPreset, parseNodeKey } from '../hooks/useStudyNotebook';
 import { careerMap, getNodeTitle, majorMap } from '../data/graphEngine';
+import { GRADE_STAGE_MAP } from '../data/gradeStages';
 import { AbzPlanCanvas } from './AbzPlanCanvas';
 
 interface NotebookViewProps {
+  gradeStage?: GradeStage;
   favorites: string[];
   notes: Record<string, UserNote>;
   cheapTests: Record<string, CheapTestRecord>;
@@ -99,6 +102,7 @@ const STARTER_CHEAP_TESTS: { type: 'major' | 'career'; id: string }[] = [
 ];
 
 export const NotebookView: React.FC<NotebookViewProps> = ({
+  gradeStage = 'g1',
   favorites,
   notes,
   cheapTests,
@@ -113,6 +117,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
   onExportBackup,
   onImportBackup,
 }) => {
+  const stage = GRADE_STAGE_MAP[gradeStage];
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [importMsg, setImportMsg] = useState<string | null>(null);
   const [activeSubTab, setActiveSubTab] = useState<'abz' | 'tests' | 'favs'>(
@@ -179,7 +184,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-extrabold text-slate-900">
-              高一规划工作台 · A/B/Z 画布 · 低成本试错 · 收藏笔记
+              {stage.shortLabel}规划工作台 · A/B/Z 画布 · 低成本试错 · 收藏笔记
             </h2>
             <p className="text-xs text-slate-500 mt-1">
               所有规划与试错记录均自动保存在本地浏览器，支持一键导出 JSON 文件在电脑/平板间同步备份。
@@ -225,7 +230,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
               },
               {
                 id: 'tests' as const,
-                label: '高一低成本试错实验室',
+                label: '低成本试错实验室',
                 icon: <FlaskConical className="w-4 h-4" />,
                 badge: testEntries.length,
               },
@@ -297,7 +302,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
                 别靠空想猜“我适不适合”，用 1 个周末花 0–50 元亲手验证！
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                图谱里<strong>全部 84 个本科专业 + 68 个职业方向</strong>都已内置了专为高一生设计的周末试水任务。点击任意专业或职业进入详情页，即可将其「加入周末试水」或标记「试过·很有感觉 / 果断劝退」，记录会自动汇总在这里。
+                图谱里<strong>全部 84 个本科专业 + 68 个职业方向</strong>都已内置了低成本周末试水任务。点击任意专业或职业进入详情页，即可将其「加入周末试水」或标记「试过·很有感觉 / 果断劝退」，记录会自动汇总在这里。
               </p>
             </div>
 
@@ -310,7 +315,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
               {testEntries.length === 0 ? (
                 <div className="py-8 px-4 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl space-y-2">
                   <p>
-                    还没有加入任何周末试错实验～可以从下方精选高一热门方向开始，点进去看看试水任务并点击「加入周末试水」！
+                    还没有加入任何周末试错实验～可以从下方精选热门方向开始，点进去看看试水任务并点击「加入周末试水」！
                   </p>
                 </div>
               ) : (
@@ -383,7 +388,7 @@ export const NotebookView: React.FC<NotebookViewProps> = ({
             <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-3">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                推荐高一寒暑假 / 周末优先体验的 9 个经典试水实验
+                推荐寒暑假 / 周末优先体验的 9 个经典试水实验
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {STARTER_CHEAP_TESTS.map((item) => {

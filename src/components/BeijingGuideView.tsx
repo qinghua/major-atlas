@@ -100,10 +100,10 @@ export const BeijingGuideView: React.FC<BeijingGuideViewProps> = ({
                 北京新高考（3+3 · 750分制 · 院校专业组）专属规划台
               </div>
               <h2 className="text-xl lg:text-2xl font-extrabold tracking-tight">
-                北京高一偏理科生 · 位次换算、冲稳保雷达与升学红利攻略
+                北京偏理科考生 · 位次换算、冲稳保雷达与升学红利攻略
               </h2>
               <p className="text-xs lg:text-sm text-indigo-100 leading-relaxed">
-                基于北京教育考试院 2024–2025 公开一分一段与核心院校专业组投档线（2025 实考约 6.54 万人 · 特控线 519 分 · 本科线 430 分），帮高一家庭把抽象分数变成清晰的位次坐标与行动路线。
+                基于北京教育考试院 2024–2025 公开一分一段与核心院校专业组投档线（2025 实考约 6.54 万人 · 特控线 519 分 · 本科线 430 分），帮北京考生家庭把抽象分数变成清晰的位次坐标与行动路线。
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -320,7 +320,7 @@ export const BeijingGuideView: React.FC<BeijingGuideViewProps> = ({
           <div>
             <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-teal-600" />
-              二、北京高一偏理科生「3+3 选科赋分」三大主流组合深度 PK
+              二、北京理科生「3+3 选科赋分」三大主流组合深度 PK
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               2024年起新高考全面实行“物+化捆绑”，北京偏理科生真正需要纠结的往往是第 3 科选「生物」「地理」还是「政治」
@@ -386,7 +386,7 @@ export const BeijingGuideView: React.FC<BeijingGuideViewProps> = ({
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-3.5">
             <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
-              三、北京考生独有升学红利通道（高一就要提前知道！）
+              三、北京考生独有升学红利通道（建议尽早提前了解！）
             </h3>
             <div className="space-y-3">
               {BEIJING_SPECIAL_CHANNELS.map((ch) => (

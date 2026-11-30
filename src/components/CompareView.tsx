@@ -894,7 +894,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="p-2.5 rounded-xl bg-teal-50/70 border border-teal-100">
                         <div className="text-[10px] text-teal-700">
-                          高一选科要求
+                          新高考选科要求
                         </div>
                         <div className="font-bold text-teal-900 mt-0.5">
                           {m.subjectReq.code}

@@ -149,7 +149,7 @@ export const TrendSignalsView: React.FC<TrendSignalsViewProps> = ({
                 把真实世界正在发生的剧变，精准锚定到每个专业与职业（全覆盖 84 专业 & 68 职业）
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                按时间轴呈现 2023–2026 年影响未来十年的标志性事件（附事实纠偏与高一启示），点击任意节点标签直达图谱详情；您也可以随时「+ 贴一条家长剪报」保存到本地！
+                按时间轴呈现 2023–2026 年影响未来十年的标志性事件（附事实纠偏与规划启示），点击任意节点标签直达图谱详情；您也可以随时「+ 贴一条家长剪报」保存到本地！
               </p>
             </div>
 
@@ -316,7 +316,7 @@ export const TrendSignalsView: React.FC<TrendSignalsViewProps> = ({
                   rows={2}
                   value={formTakeaway}
                   onChange={(e) => setFormTakeaway(e.target.value)}
-                  placeholder="这条消息对我们高一选科/长远规划有什么参考？"
+                  placeholder="这条消息对我们选科、升学或长远职业规划有什么参考？"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-400 outline-none"
                 />
               </div>
@@ -529,7 +529,7 @@ export const TrendSignalsView: React.FC<TrendSignalsViewProps> = ({
 
                     <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-950 leading-relaxed">
                       <span className="font-extrabold text-indigo-700">
-                        💡 给高一孩子与家长的启示：
+                        💡 给学生与家长的规划启示：
                       </span>
                       {sig.takeawayForGrade10}
                     </div>

@@ -191,7 +191,7 @@ export const ReversePathView: React.FC<ReversePathViewProps> = ({
       m.subjectReq.requiredSubjects.includes('政治')
     ).length;
     if (needPhysChem >= 4) {
-      return '强烈建议高一选择【物理 + 化学】（再配生物/地理/政治），该方向核心对口专业几乎全部要求物化捆绑。';
+      return '强烈建议选择【物理 + 化学】（再配生物/地理/政治），该方向核心对口专业几乎全部要求物化捆绑。';
     }
     if (needPhysChem >= 2) {
       return '该方向既有理工硬核路径（需物+化），也有商科/综合路径（不限选科）；如果物理化学不弱，选物化能保留最大选择权。';
@@ -199,7 +199,7 @@ export const ReversePathView: React.FC<ReversePathViewProps> = ({
     if (needPol >= 1) {
       return '多数核心专业不限选科，部分方向涉及政治或历史，适合“历史+政治+地理”或“物化政”组合。';
     }
-    return '核心对口专业绝大多数【不限选科】，高一选科可按孩子最容易考高分的优势学科组合来选！';
+    return '核心对口专业绝大多数【不限选科】，选科可按孩子最容易考高分的优势学科组合来选！';
   }, [reverseData]);
 
   return (
@@ -214,10 +214,10 @@ export const ReversePathView: React.FC<ReversePathViewProps> = ({
                 以终为始 · 目标倒推向导
               </div>
               <h2 className="text-xl font-extrabold text-slate-900">
-                如果未来想进这家公司或从事这份职业，高一和高考该怎么规划？
+                如果未来想进这家公司或从事这份职业，升学选科与专业该如何规划？
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                选一个你向往的全球公司或理想职业，系统自动为你倒推：对应核心岗位 → 推荐本科专业与高一选科 → 目标梯队高校。
+                选一个你向往的全球公司或理想职业，系统自动为你倒推：对应核心岗位 → 推荐本科专业与选科要求 → 目标梯队高校。
               </p>
             </div>
 
@@ -314,7 +314,7 @@ export const ReversePathView: React.FC<ReversePathViewProps> = ({
               <Sparkles className="w-5 h-5 shrink-0 mt-0.5 text-amber-300" />
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-teal-100">
-                  高一选科关键结论
+                  选科与专业路径关键结论
                 </div>
                 <div className="text-sm font-semibold mt-0.5">
                   {subjectRecommendation}

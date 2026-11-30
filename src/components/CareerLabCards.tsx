@@ -175,7 +175,7 @@ export const CheapTestCard: React.FC<{
         <div>
           <div className="flex items-center gap-1.5 text-xs font-bold text-teal-900">
             <FlaskConical className="w-3.5 h-3.5 text-teal-600" />
-            高一低成本试错实验（别空想，先亲测）
+            低成本试错实验（别空想，先亲测）
           </div>
           <div className="text-sm font-bold text-slate-900 mt-1">
             {test.title}

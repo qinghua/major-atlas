@@ -53,7 +53,7 @@ export interface ABZPreset {
 export const ABZ_PRESETS: ABZPreset[] = [
   {
     id: 'beijing-sci-hardtech',
-    name: '北京高一理科·硬核科技范例',
+    name: '北京理科·硬核科技范例',
     desc: '物+化主线：冲清北/华五 AI 算法，备选北航北理电子/芯片，兜底电网与北京优势211',
     plan: {
       planA: {
@@ -87,7 +87,7 @@ export const ABZ_PRESETS: ABZPreset[] = [
   },
   {
     id: 'beijing-sci-biomed',
-    name: '北京高一理科·医工交叉范例',
+    name: '北京理科·医工交叉范例',
     desc: '物+化+生主线：冲顶尖临床/生医工，备选医疗器械与AI制药，兜底眼科/口腔稳健执业',
     plan: {
       planA: {
@@ -446,7 +446,7 @@ export function useStudyNotebook() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `未来路径图谱-我的高一规划与ABZ备份-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `未来路径图谱-我的规划与ABZ备份-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }, [favorites, notes, customSignals, cheapTests, abzPlan]);

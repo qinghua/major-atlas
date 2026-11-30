@@ -281,6 +281,7 @@ export function App() {
 
         {activeTab === 'notebook' && (
           <NotebookView
+            gradeStage={gradeStage}
             favorites={notebook.favorites}
             notes={notebook.notes}
             cheapTests={notebook.cheapTests}

@@ -439,7 +439,7 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
           <div>
             <div className="font-semibold">
               {chosenSubjects.length === 0
-                ? `高一选科要求：${m.subjectReq.code}`
+                ? `新高考选科要求：${m.subjectReq.code}`
                 : eligible
                 ? `当前模拟选科（${chosenSubjects.join('+')}）满足报考条件`
                 : `注意：当前模拟选科（${chosenSubjects.join('+')}）无法报考该专业！需含 ${m.subjectReq.requiredSubjects.join('+')}`}
@@ -1238,7 +1238,7 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
         <div className="pt-4 border-t border-slate-200">
           <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-2">
             <StickyNote className="w-3.5 h-3.5 text-indigo-500" />
-            我的高一探索笔记（自动保存在本地浏览器）
+            我的{stage.shortLabel}探索笔记（自动保存在本地浏览器）
           </label>
           <textarea
             value={draftNote}

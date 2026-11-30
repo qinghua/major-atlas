@@ -110,7 +110,7 @@ export const NodeSignalsCard: React.FC<{
               </p>
 
               <div className="text-[11px] text-indigo-950 bg-white/85 rounded-lg px-2.5 py-1.5 border border-slate-200/80 leading-relaxed">
-                <span className="font-bold text-indigo-700">给高一的启示：</span>
+                <span className="font-bold text-indigo-700">升学与生涯启示：</span>
                 {sig.takeawayForGrade10}
               </div>
 
