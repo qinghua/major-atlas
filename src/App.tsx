@@ -1,17 +1,76 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { TopHeader, ActiveTab } from './components/TopHeader';
 import { FilterToolbar } from './components/FilterToolbar';
 import { LayeredGraphView } from './components/LayeredGraphView';
 import { ReversePathView } from './components/ReversePathView';
 import { CompareView, CompareSubTab } from './components/CompareView';
-import { BeijingGuideView } from './components/BeijingGuideView';
+import { ProvinceGuideView } from './components/ProvinceGuideView';
 import { TrendSignalsView } from './components/TrendSignalsView';
 import { NotebookView } from './components/NotebookView';
 import { NodeDetailDrawer } from './components/NodeDetailDrawer';
 import { useStudyNotebook } from './hooks/useStudyNotebook';
-import { PathScope, PathTag, SelectedNode, SubjectChoice } from './types/graph';
+import {
+  GradeStage,
+  PathScope,
+  PathTag,
+  ProvinceCode,
+  SelectedNode,
+  SubjectChoice,
+} from './types/graph';
+import { isValidProvinceCode } from './data/provinceProfiles';
+import { GRADE_STAGE_MAP } from './data/gradeStages';
+
+const STORAGE_KEY_PROFILE = 'gaokao_atlas_profile_v1';
+
+function isValidGradeStage(val: string | null): val is GradeStage {
+  return Boolean(val && val in GRADE_STAGE_MAP);
+}
+
+function loadInitialProfile(): {
+  provinceCode: ProvinceCode;
+  gradeStage: GradeStage;
+} {
+  let provinceCode: ProvinceCode = 'beijing';
+  let gradeStage: GradeStage = 'g1';
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_PROFILE);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (isValidProvinceCode(parsed?.provinceCode)) {
+        provinceCode = parsed.provinceCode;
+      }
+      if (isValidGradeStage(parsed?.gradeStage)) {
+        gradeStage = parsed.gradeStage;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  // URL params (?prov=fujian&grade=g3) override localStorage for frictionless sharing
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlProv = params.get('prov');
+    const urlGrade = params.get('grade');
+    if (isValidProvinceCode(urlProv)) provinceCode = urlProv;
+    if (isValidGradeStage(urlGrade)) gradeStage = urlGrade;
+  } catch {
+    // ignore URL errors
+  }
+
+  return { provinceCode, gradeStage };
+}
 
 export function App() {
+  const initialProfile = loadInitialProfile();
+  const [provinceCode, setProvinceCode] = useState<ProvinceCode>(
+    initialProfile.provinceCode
+  );
+  const [gradeStage, setGradeStage] = useState<GradeStage>(
+    initialProfile.gradeStage
+  );
+
   const [activeTab, setActiveTab] = useState<ActiveTab>('graph');
   const [selected, setSelected] = useState<SelectedNode | null>(null);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
@@ -20,12 +79,11 @@ export function App() {
   const [selectedPathTag, setSelectedPathTag] = useState<PathTag | 'ALL'>('ALL');
   const [focusMode, setFocusMode] = useState<boolean>(true);
   const [pathScope, setPathScope] = useState<PathScope>('all');
-  const [beijingTargetScore, setBeijingTargetScore] = useState<number | null>(
-    null
-  );
+  const [targetScore, setTargetScore] = useState<number | null>(null);
 
-  // Sensible eye-opening defaults for high schooler comparison
-  const [compareSubTab, setCompareSubTab] = useState<CompareSubTab>('university');
+  const [compareSubTab, setCompareSubTab] = useState<CompareSubTab>(
+    GRADE_STAGE_MAP[initialProfile.gradeStage].defaultCompareSubTab
+  );
   const [compareUniIds, setCompareUniIds] = useState<string[]>([
     'sjtu',
     'zju',
@@ -43,6 +101,28 @@ export function App() {
   ]);
 
   const notebook = useStudyNotebook();
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY_PROFILE,
+        JSON.stringify({ provinceCode, gradeStage })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [provinceCode, gradeStage]);
+
+  const handleChangeProvince = useCallback((code: ProvinceCode) => {
+    setProvinceCode(code);
+    // Clear score filter when switching provinces (scales & lines differ across 31 provinces)
+    setTargetScore(null);
+  }, []);
+
+  const handleChangeGradeStage = useCallback((stage: GradeStage) => {
+    setGradeStage(stage);
+    setCompareSubTab(GRADE_STAGE_MAP[stage].defaultCompareSubTab);
+  }, []);
 
   const handleSelectNode = useCallback((node: SelectedNode | null) => {
     setSelected(node);
@@ -100,34 +180,40 @@ export function App() {
   }, []);
 
   const handleApplyScoreAndJump = useCallback((score: number) => {
-    setBeijingTargetScore(score);
+    setTargetScore(score);
     setActiveTab('graph');
     setDrawerOpen(false);
   }, []);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-slate-50">
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-slate-50">
       <TopHeader
         activeTab={activeTab}
         onChangeTab={handleChangeTab}
         onJumpToNode={handleJumpToGraph}
         favoriteCount={notebook.favorites.length}
         noteCount={Object.keys(notebook.notes).length}
+        provinceCode={provinceCode}
+        onChangeProvince={handleChangeProvince}
+        gradeStage={gradeStage}
+        onChangeGradeStage={handleChangeGradeStage}
       />
 
-      <div className="relative flex-1 flex flex-col min-h-0 overflow-hidden">
-        {activeTab === 'graph' && (
-          <FilterToolbar
-            chosenSubjects={chosenSubjects}
-            onChangeSubjects={setChosenSubjects}
-            selectedPathTag={selectedPathTag}
-            onChangePathTag={setSelectedPathTag}
-            beijingTargetScore={beijingTargetScore}
-            onChangeBeijingTargetScore={setBeijingTargetScore}
-            onOpenBeijingGuide={() => handleChangeTab('beijing')}
-          />
-        )}
+      {activeTab === 'graph' && (
+        <FilterToolbar
+          provinceCode={provinceCode}
+          gradeStage={gradeStage}
+          chosenSubjects={chosenSubjects}
+          onChangeSubjects={setChosenSubjects}
+          selectedPathTag={selectedPathTag}
+          onChangePathTag={setSelectedPathTag}
+          targetScore={targetScore}
+          onChangeTargetScore={setTargetScore}
+          onOpenProvinceGuide={() => handleChangeTab('beijing')}
+        />
+      )}
 
+      <div className="flex-1 flex relative overflow-hidden">
         {activeTab === 'graph' && (
           <LayeredGraphView
             selected={selected}
@@ -140,7 +226,9 @@ export function App() {
             onToggleFocusMode={() => setFocusMode((v) => !v)}
             pathScope={pathScope}
             onChangePathScope={setPathScope}
-            beijingTargetScore={beijingTargetScore}
+            provinceCode={provinceCode}
+            gradeStage={gradeStage}
+            targetScore={targetScore}
             isFavorite={notebook.isFavorite}
           />
         )}
@@ -163,14 +251,19 @@ export function App() {
             onChangeMajorIds={setCompareMajorIds}
             compareCareerIds={compareCareerIds}
             onChangeCareerIds={setCompareCareerIds}
+            provinceCode={provinceCode}
+            gradeStage={gradeStage}
+            targetScore={targetScore}
+            abzPlan={notebook.abzPlan}
             onInspectNode={handleSelectNode}
           />
         )}
 
         {activeTab === 'beijing' && (
-          <BeijingGuideView
-            beijingTargetScore={beijingTargetScore}
-            onChangeBeijingTargetScore={setBeijingTargetScore}
+          <ProvinceGuideView
+            provinceCode={provinceCode}
+            targetScore={targetScore}
+            onChangeTargetScore={setTargetScore}
             onApplySubjectsAndJump={handleApplySubjectsAndJump}
             onApplyScoreAndJump={handleApplyScoreAndJump}
             onInspectNode={handleSelectNode}
@@ -210,7 +303,9 @@ export function App() {
             onClose={() => setDrawerOpen(false)}
             onSelectNode={handleSelectNode}
             chosenSubjects={chosenSubjects}
-            beijingTargetScore={beijingTargetScore}
+            provinceCode={provinceCode}
+            gradeStage={gradeStage}
+            targetScore={targetScore}
             customSignals={notebook.customSignals}
             onOpenSignalsTab={() => handleChangeTab('signals')}
             isFavorite={notebook.isFavorite}

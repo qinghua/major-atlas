@@ -9,32 +9,36 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { SalaryPoint } from '../types/graph';
+import { ProvinceCode, SalaryPoint } from '../types/graph';
 import {
-  estimateBeijingAfterTaxWan,
+  estimateAfterTaxWan,
   formatMonthlyFromAnnualWan,
 } from '../utils/salaryCalc';
+import { PROVINCE_MAP } from '../data/provinceProfiles';
 
 interface SalaryChartProps {
   data: SalaryPoint[];
   height?: number;
+  provinceCode?: ProvinceCode;
 }
 
 export const SalaryChart: React.FC<SalaryChartProps> = ({
   data,
   height = 225,
+  provinceCode = 'beijing',
 }) => {
   const [taxMode, setTaxMode] = useState<'gross' | 'net'>('gross');
+  const prov = PROVINCE_MAP[provinceCode];
 
   const displayData = useMemo(() => {
     if (taxMode === 'gross') return data;
     return data.map((pt) => ({
       ...pt,
-      low: estimateBeijingAfterTaxWan(pt.low),
-      median: estimateBeijingAfterTaxWan(pt.median),
-      high: estimateBeijingAfterTaxWan(pt.high),
+      low: estimateAfterTaxWan(pt.low, prov.annualSocialCapYuan),
+      median: estimateAfterTaxWan(pt.median, prov.annualSocialCapYuan),
+      high: estimateAfterTaxWan(pt.high, prov.annualSocialCapYuan),
     }));
-  }, [data, taxMode]);
+  }, [data, taxMode, prov.annualSocialCapYuan]);
 
   const freshMed = displayData[0]?.median ?? 0;
   const mid5Med = displayData[2]?.median ?? 0;
@@ -47,7 +51,7 @@ export const SalaryChart: React.FC<SalaryChartProps> = ({
         <span className="text-[11px] font-semibold text-slate-600">
           {taxMode === 'gross'
             ? '当前口径：2025–2026 税前年薪总包'
-            : '当前口径：扣北京五险一金+个税后现金到手'}
+            : `当前口径：按${prov.name}五险一金上限+个税后现金到手`}
         </span>
         <div className="flex items-center gap-0.5 bg-slate-200/80 p-0.5 rounded-lg">
           <button
@@ -68,7 +72,7 @@ export const SalaryChart: React.FC<SalaryChartProps> = ({
                 : 'text-slate-600'
             }`}
           >
-            北京税后到手
+            {prov.name}税后到手
           </button>
         </div>
       </div>

@@ -64,6 +64,83 @@ export interface UniversityPerspectives {
 
 export type MatchTier = '冲' | '稳' | '保';
 
+export type ProvinceCode =
+  | 'beijing'
+  | 'fujian'
+  | 'shanghai'
+  | 'tianjin'
+  | 'zhejiang'
+  | 'shandong'
+  | 'hainan'
+  | 'jiangsu'
+  | 'guangdong'
+  | 'hebei'
+  | 'liaoning'
+  | 'hubei'
+  | 'hunan'
+  | 'chongqing'
+  | 'heilongjiang'
+  | 'jilin'
+  | 'anhui'
+  | 'jiangxi'
+  | 'guangxi'
+  | 'guizhou'
+  | 'gansu'
+  | 'shanxi'
+  | 'neimenggu'
+  | 'henan'
+  | 'sichuan'
+  | 'yunnan'
+  | 'shaanxi'
+  | 'qinghai'
+  | 'ningxia'
+  | 'xinjiang'
+  | 'xizang';
+
+export type GradeStage = 'middle' | 'g1' | 'g2' | 'g3' | 'college';
+
+export type GaokaoMode = '3+3' | '3+1+2';
+
+export type VolunteeringRule = '院校专业组' | '专业+院校';
+
+export interface ScoreRankAnchor {
+  score: number;
+  rank: number;
+}
+
+export interface ProvinceVerifiedSchool {
+  rankMin: number;
+  rankMax: number;
+  scoreRef: string;
+  groupNote?: string;
+}
+
+export interface ProvinceProfile {
+  code: ProvinceCode;
+  name: string;
+  shortName: string; // 如 京 / 闽 / 沪 / 粤
+  gaokaoMode: GaokaoMode;
+  maxScore: number;
+  volunteeringRule: VolunteeringRule;
+  parallelSlots: string;
+  totalPhysicsCandidates: number; // 2025物理类(或3+3全科)估算人数
+  specialLine: number; // 2025物理类/综合类特控线
+  undergradLine: number; // 2025物理类/综合类本科线
+  historySpecialLine?: number;
+  historyUndergradLine?: number;
+  scoreAnchors: ScoreRankAnchor[];
+  localCityKeywords: string[]; // 用于匹配102家公司在当地的基地
+  localHubLabel: string; // 如 在京 / 在闽 / 在沪 / 在粤
+  annualSocialCapYuan: number; // 当地五险一金年缴费基数上限估算（元）
+  examAuthorityName: string;
+  examAuthorityUrl: string;
+  deepTier: 'deep' | 'standard';
+  verifiedSchools?: Record<string, ProvinceVerifiedSchool>;
+  localBonusFactor: number; // 本省高校位次适度放宽系数
+  keyHighlights: string[];
+  traps: string[];
+}
+
 export interface UniversityAdmissionProfile {
   nationalPctRange: string; // 全国多数省份物理类常见排位区间，如 "前0.5%–1.2%"
   beijingRankMin: number; // 北京物化组/主流高分组参考最高位次（越小越难）

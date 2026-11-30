@@ -5,10 +5,13 @@
  * - 个税按中国综合所得 7 级超额累进税率（起征点 6 万/年，不含额外专项附加扣除，偏保守估算）
  * 注：双边公积金仍归个人账户所有，此处“税后到手”指实际发到银行卡的现金净额。
  */
-export function estimateBeijingAfterTaxWan(grossWan: number): number {
+export function estimateAfterTaxWan(
+  grossWan: number,
+  annualSocialCapYuan = 423400
+): number {
   if (grossWan <= 0) return 0;
   const grossYuan = grossWan * 10000;
-  const cappedBase = Math.min(grossYuan, 423400);
+  const cappedBase = Math.min(grossYuan, annualSocialCapYuan);
   const socialAndFund = cappedBase * 0.225;
   const taxable = Math.max(0, grossYuan - socialAndFund - 60000);
 
@@ -31,6 +34,10 @@ export function estimateBeijingAfterTaxWan(grossWan: number): number {
 
   const netYuan = Math.max(0, grossYuan - socialAndFund - tax);
   return Math.round((netYuan / 10000) * 10) / 10;
+}
+
+export function estimateBeijingAfterTaxWan(grossWan: number): number {
+  return estimateAfterTaxWan(grossWan, 423400);
 }
 
 export function formatMonthlyFromAnnualWan(annualWan: number): string {

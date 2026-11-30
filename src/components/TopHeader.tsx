@@ -12,12 +12,26 @@ import {
   MapPin,
   Radio,
   X,
+  ChevronDown,
+  Share2,
+  Check,
 } from 'lucide-react';
 import { UNIVERSITIES } from '../data/universities';
 import { MAJORS } from '../data/majors';
 import { CAREERS } from '../data/careers';
 import { COMPANIES } from '../data/companies';
-import { NodeType, SelectedNode } from '../types/graph';
+import {
+  GradeStage,
+  NodeType,
+  ProvinceCode,
+  SelectedNode,
+} from '../types/graph';
+import {
+  POPULAR_PROVINCE_CODES,
+  PROVINCE_MAP,
+  PROVINCE_PROFILES,
+} from '../data/provinceProfiles';
+import { GRADE_STAGE_LIST, GRADE_STAGE_MAP } from '../data/gradeStages';
 
 export type ActiveTab =
   | 'graph'
@@ -33,6 +47,10 @@ interface TopHeaderProps {
   onJumpToNode: (node: SelectedNode) => void;
   favoriteCount: number;
   noteCount: number;
+  provinceCode: ProvinceCode;
+  onChangeProvince: (code: ProvinceCode) => void;
+  gradeStage: GradeStage;
+  onChangeGradeStage: (stage: GradeStage) => void;
 }
 
 interface SearchHit {
@@ -48,10 +66,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onJumpToNode,
   favoriteCount,
   noteCount,
+  provinceCode,
+  onChangeProvince,
+  gradeStage,
+  onChangeGradeStage,
 }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
+  const profileBoxRef = useRef<HTMLDivElement | null>(null);
+
+  const prov = PROVINCE_MAP[provinceCode];
+  const stage = GRADE_STAGE_MAP[gradeStage];
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -61,10 +89,29 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       ) {
         setOpen(false);
       }
+      if (
+        profileBoxRef.current &&
+        !profileBoxRef.current.contains(e.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
     };
     document.addEventListener('mousedown', onDocClick);
     return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
+
+  const handleCopyShareLink = () => {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('prov', provinceCode);
+      url.searchParams.set('grade', gradeStage);
+      navigator.clipboard?.writeText(url.toString());
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // ignore clipboard error
+    }
+  };
 
   const results = useMemo<SearchHit[]>(() => {
     const q = query.trim().toLowerCase();
@@ -170,7 +217,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     { id: 'graph', label: '全景图谱', icon: <Network className="w-3.5 h-3.5" /> },
     { id: 'reverse', label: '目标倒推', icon: <Compass className="w-3.5 h-3.5" /> },
     { id: 'compare', label: '横向对比', icon: <Scale className="w-3.5 h-3.5" /> },
-    { id: 'beijing', label: '北京攻略', icon: <MapPin className="w-3.5 h-3.5" /> },
+    { id: 'beijing', label: `${prov.name}攻略`, icon: <MapPin className="w-3.5 h-3.5" /> },
     { id: 'signals', label: '现实风向标', icon: <Radio className="w-3.5 h-3.5" /> },
     {
       id: 'notebook',
@@ -182,7 +229,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   return (
     <header className="bg-white border-b border-slate-200 px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 z-30">
-      {/* Brand */}
+      {/* Brand + Global Province/Grade Selector */}
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-teal-600 to-emerald-500 text-white flex items-center justify-center shadow-sm">
           <Network className="w-5 h-5" />
@@ -192,9 +239,130 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <h1 className="text-base font-extrabold tracking-tight text-slate-900">
               未来路径图谱
             </h1>
-            <span className="hidden sm:inline-block px-2 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-              高一升学与生涯全景指南
-            </span>
+            {/* Interactive Province & Grade Pill */}
+            <div ref={profileBoxRef} className="relative">
+              <button
+                onClick={() => setProfileOpen((v) => !v)}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/90 transition"
+                title="点击切换所在省份（覆盖全国31省）与当前学段/年级"
+              >
+                <MapPin className="w-3 h-3 text-indigo-600" />
+                <span>{prov.name}</span>
+                <span className="text-indigo-300">·</span>
+                <span>{stage.shortLabel}</span>
+                <ChevronDown className="w-3 h-3 text-indigo-500" />
+              </button>
+
+              {profileOpen && (
+                <div className="absolute left-0 mt-2 w-[320px] sm:w-[370px] bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 space-y-3.5">
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-extrabold text-slate-800">
+                        1. 切换所在省份（全国 31 省市）
+                      </span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">
+                        {prov.gaokaoMode} · {prov.volunteeringRule}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 mb-2">
+                      {POPULAR_PROVINCE_CODES.map((code) => {
+                        const p = PROVINCE_MAP[code];
+                        const active = code === provinceCode;
+                        return (
+                          <button
+                            key={code}
+                            onClick={() => onChangeProvince(code)}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                              active
+                                ? 'bg-indigo-600 text-white border-indigo-600'
+                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300'
+                            }`}
+                          >
+                            {p.name}
+                            {p.deepTier === 'deep' && (
+                              <span
+                                className={`ml-0.5 text-[9px] ${
+                                  active ? 'text-amber-200' : 'text-amber-600'
+                                }`}
+                              >
+                                ★
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <select
+                      value={provinceCode}
+                      onChange={(e) =>
+                        onChangeProvince(e.target.value as ProvinceCode)
+                      }
+                      className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-800 outline-none focus:border-indigo-400"
+                    >
+                      {PROVINCE_PROFILES.map((p) => (
+                        <option key={p.code} value={p.code}>
+                          {p.name}（{p.gaokaoMode} · {p.volunteeringRule} · 满分{p.maxScore}）
+                          {p.deepTier === 'deep' ? ' ★深度精校' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="pt-2.5 border-t border-slate-100">
+                    <div className="text-xs font-extrabold text-slate-800 mb-1.5">
+                      2. 切换所处阶段 / 年级（自动调整页面重点）
+                    </div>
+                    <div className="grid grid-cols-5 gap-1">
+                      {GRADE_STAGE_LIST.map((st) => {
+                        const active = st.id === gradeStage;
+                        return (
+                          <button
+                            key={st.id}
+                            onClick={() => onChangeGradeStage(st.id)}
+                            className={`px-1.5 py-1.5 rounded-lg text-[11px] font-bold border transition text-center ${
+                              active
+                                ? 'bg-teal-600 text-white border-teal-600'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-teal-300'
+                            }`}
+                          >
+                            {st.shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-2 leading-relaxed bg-slate-50 rounded-lg p-2">
+                      <strong className="text-slate-700">{stage.label}：</strong>
+                      {stage.bannerTip}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <button
+                      onClick={handleCopyShareLink}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          已复制专属链接！
+                        </>
+                      ) : (
+                        <>
+                          <Share2 className="w-3.5 h-3.5" />
+                          复制「{prov.name}·{stage.shortLabel}」分享链接
+                        </>
+                      )}
+                    </button>
+                    <button
+                      onClick={() => setProfileOpen(false)}
+                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-500 hover:bg-slate-100"
+                    >
+                      完成
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
           <p className="text-[11px] text-slate-500 hidden sm:block">
             {UNIVERSITIES.length}所高校(全39所985·6大视角) · {MAJORS.length}个专业(8大视角) · {CAREERS.length}个职业(6大视角) · {COMPANIES.length}家全球机构

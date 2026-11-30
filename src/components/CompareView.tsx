@@ -9,6 +9,7 @@ import {
   Briefcase,
   GraduationCap,
   MapPin,
+  Layers,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -29,11 +30,24 @@ import {
   careerMap,
   getMajorAvgMedianSalary,
 } from '../data/graphEngine';
-import { SelectedNode } from '../types/graph';
 import {
-  estimateBeijingAfterTaxWan,
+  ABZPlan,
+  GradeStage,
+  ProvinceCode,
+  SelectedNode,
+} from '../types/graph';
+import {
+  estimateAfterTaxWan,
   formatMonthlyFromAnnualWan,
 } from '../utils/salaryCalc';
+import {
+  classifyProvinceMatchTier,
+  estimateProvinceRankFromScore,
+  getUniversityProvinceAdmission,
+  PROVINCE_MAP,
+} from '../data/provinceProfiles';
+import { GRADE_STAGE_MAP } from '../data/gradeStages';
+import { CompareDecisionScorer } from './CompareDecisionScorer';
 
 export type CompareSubTab = 'university' | 'major' | 'career';
 
@@ -46,6 +60,10 @@ interface CompareViewProps {
   onChangeMajorIds: (ids: string[]) => void;
   compareCareerIds: string[];
   onChangeCareerIds: (ids: string[]) => void;
+  provinceCode: ProvinceCode;
+  gradeStage: GradeStage;
+  targetScore: number | null;
+  abzPlan: ABZPlan;
   onInspectNode: (node: SelectedNode) => void;
 }
 
@@ -60,12 +78,27 @@ export const CompareView: React.FC<CompareViewProps> = ({
   onChangeMajorIds,
   compareCareerIds,
   onChangeCareerIds,
+  provinceCode,
+  gradeStage,
+  targetScore,
+  abzPlan,
   onInspectNode,
 }) => {
   const [salaryTier, setSalaryTier] = useState<'median' | 'high' | 'low'>(
     'median'
   );
   const [taxMode, setTaxMode] = useState<'gross' | 'net'>('gross');
+  const [abzImportHint, setAbzImportHint] = useState<string | null>(null);
+
+  const prov = PROVINCE_MAP[provinceCode];
+  const stage = GRADE_STAGE_MAP[gradeStage];
+  const studentRank = useMemo(
+    () =>
+      !stage.hideGaokaoInputs && targetScore
+        ? estimateProvinceRankFromScore(provinceCode, targetScore)
+        : null,
+    [provinceCode, targetScore, stage.hideGaokaoInputs]
+  );
 
   const selectedUnis = useMemo(
     () =>
@@ -93,16 +126,44 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
   const overlaidSalaryData = useMemo(() => {
     const stages = ['应届(0年)', '1-3年', '3-5年', '5-10年', '10年+'];
-    return stages.map((stage, idx) => {
-      const row: Record<string, string | number> = { stage };
+    return stages.map((stageLabel, idx) => {
+      const row: Record<string, string | number> = { stage: stageLabel };
       selectedCareers.forEach((c) => {
         const gross = c.salaryCurve[idx]?.[salaryTier] ?? 0;
         row[c.id] =
-          taxMode === 'gross' ? gross : estimateBeijingAfterTaxWan(gross);
+          taxMode === 'gross'
+            ? gross
+            : estimateAfterTaxWan(gross, prov.annualSocialCapYuan);
       });
       return row;
     });
-  }, [selectedCareers, salaryTier, taxMode]);
+  }, [selectedCareers, salaryTier, taxMode, prov.annualSocialCapYuan]);
+
+  const handleImportFromAbz = () => {
+    const field =
+      subTab === 'university'
+        ? 'universityIds'
+        : subTab === 'major'
+        ? 'majorIds'
+        : 'careerIds';
+    const picked = Array.from(
+      new Set([
+        ...abzPlan.planA[field],
+        ...abzPlan.planB[field],
+        ...abzPlan.planZ[field],
+      ])
+    ).slice(0, 3);
+    if (picked.length === 0) {
+      setAbzImportHint('你的 A/B/Z 画布里还没有添加该类型节点，可先去「规划笔记」套用范例或添加！');
+      setTimeout(() => setAbzImportHint(null), 3500);
+      return;
+    }
+    if (subTab === 'university') onChangeUniIds(picked);
+    else if (subTab === 'major') onChangeMajorIds(picked);
+    else onChangeCareerIds(picked);
+    setAbzImportHint(`已从你的 A/B/Z 画布一键导入 ${picked.length} 项进行同屏对比！`);
+    setTimeout(() => setAbzImportHint(null), 3000);
+  };
 
   const addUni = (id: string) => {
     if (!id || compareUniIds.includes(id) || compareUniIds.length >= 3)
@@ -137,7 +198,16 @@ export const CompareView: React.FC<CompareViewProps> = ({
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={handleImportFromAbz}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition"
+              title="把我的 A/B/Z 规划画布里的前 3 项直接拉来同屏对比"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              导入我的 A/B/Z 对比
+            </button>
+            <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl">
             <button
               onClick={() => onChangeSubTab('university')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition ${
@@ -172,7 +242,14 @@ export const CompareView: React.FC<CompareViewProps> = ({
               职业与薪资曲线对比 ({selectedCareers.length}/3)
             </button>
           </div>
+          </div>
         </div>
+
+        {abzImportHint && (
+          <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-800">
+            {abzImportHint}
+          </div>
+        )}
 
         {/* === UNIVERSITY COMPARISON === */}
         {subTab === 'university' && (
@@ -274,24 +351,58 @@ export const CompareView: React.FC<CompareViewProps> = ({
                     </div>
                   </div>
 
-                  {u.admission && (
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-indigo-200/70 space-y-1 text-xs">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-bold text-indigo-900">
-                          🎯 北京物化参考 & 校内分差
-                        </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-amber-800 border border-amber-200 font-semibold">
-                          分差 {u.admission.majorSpread}
-                        </span>
-                      </div>
-                      <div className="text-slate-800 font-semibold leading-snug">
-                        {u.admission.beijingScoreRef}（约 {u.admission.beijingRankMin.toLocaleString()}–{u.admission.beijingRankMax.toLocaleString()} 名）
-                      </div>
-                      <div className="text-[11px] text-slate-600 leading-snug">
-                        {u.admission.majorSpreadNote}
-                      </div>
-                    </div>
-                  )}
+                  {!stage.hideGaokaoInputs &&
+                    u.admission &&
+                    (() => {
+                      const provAdm = getUniversityProvinceAdmission(
+                        u,
+                        provinceCode
+                      );
+                      const tier = studentRank
+                        ? classifyProvinceMatchTier(
+                            studentRank,
+                            u,
+                            provinceCode
+                          )
+                        : null;
+                      if (!provAdm) return null;
+                      return (
+                        <div className="p-2.5 rounded-xl bg-slate-50 border border-indigo-200/70 space-y-1 text-xs">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-bold text-indigo-900">
+                              🎯 {prov.name}参考 & 校内分差
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {tier && (
+                                <span
+                                  className={`text-[10px] px-1.5 py-0.5 rounded font-extrabold ${
+                                    tier === '冲'
+                                      ? 'bg-rose-100 text-rose-800'
+                                      : tier === '稳'
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : 'bg-sky-100 text-sky-800'
+                                  }`}
+                                >
+                                  {tier}
+                                </span>
+                              )}
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-amber-800 border border-amber-200 font-semibold">
+                                分差 {u.admission.majorSpread}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="text-slate-800 font-semibold leading-snug">
+                            {provAdm.scoreRef}（约{' '}
+                            {provAdm.rankMin.toLocaleString()}–
+                            {provAdm.rankMax.toLocaleString()} 名 ·{' '}
+                            {provAdm.verified ? '核验' : '估算'}）
+                          </div>
+                          <div className="text-[11px] text-slate-600 leading-snug">
+                            {u.admission.majorSpreadNote}
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                   {u.perspectives && (
                     <div className="space-y-2.5 text-xs">
@@ -398,6 +509,12 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 </div>
               ))}
             </div>
+
+            <CompareDecisionScorer
+              mode="university"
+              provinceCode={provinceCode}
+              universities={selectedUnis}
+            />
           </div>
         )}
 
@@ -489,7 +606,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                         : 'text-slate-600'
                     }`}
                   >
-                    北京税后到手
+                    {prov.name}税后到手
                   </button>
                 </div>
               </div>
@@ -501,7 +618,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-teal-600" />
                   工作年限 vs 年薪成长曲线同图对比（万元/年 ·{' '}
-                  {taxMode === 'gross' ? '税前总包' : '北京预估税后到手'} ·{' '}
+                  {taxMode === 'gross' ? '税前总包' : `${prov.name}预估税后到手`} ·{' '}
                   {salaryTier === 'median'
                     ? '行业主流中位'
                     : salaryTier === 'high'
@@ -691,6 +808,12 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 </div>
               ))}
             </div>
+
+            <CompareDecisionScorer
+              mode="career"
+              provinceCode={provinceCode}
+              careers={selectedCareers}
+            />
           </div>
         )}
 
@@ -945,6 +1068,12 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 );
               })}
             </div>
+
+            <CompareDecisionScorer
+              mode="major"
+              provinceCode={provinceCode}
+              majors={selectedMajors}
+            />
           </div>
         )}
       </div>

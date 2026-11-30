@@ -32,17 +32,23 @@ import {
 } from '../data/graphEngine';
 import {
   EdgeStrength,
+  GradeStage,
   MatchTier,
   NodeType,
   PathScope,
   PathTag,
+  ProvinceCode,
   SelectedNode,
   SubjectChoice,
 } from '../types/graph';
 import {
-  classifyBeijingMatchTier,
-  estimateBeijingRankFromScore,
-} from '../data/beijingGaokaoData';
+  classifyProvinceMatchTier,
+  companyHasLocalHub,
+  estimateProvinceRankFromScore,
+  getUniversityProvinceAdmission,
+  PROVINCE_MAP,
+} from '../data/provinceProfiles';
+import { GRADE_STAGE_MAP } from '../data/gradeStages';
 
 interface LayeredGraphViewProps {
   selected: SelectedNode | null;
@@ -55,7 +61,9 @@ interface LayeredGraphViewProps {
   onToggleFocusMode: () => void;
   pathScope: PathScope;
   onChangePathScope: (scope: PathScope) => void;
-  beijingTargetScore: number | null;
+  provinceCode: ProvinceCode;
+  gradeStage: GradeStage;
+  targetScore: number | null;
   isFavorite: (type: NodeType, id: string) => boolean;
 }
 
@@ -119,7 +127,9 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
   onToggleFocusMode,
   pathScope,
   onChangePathScope,
-  beijingTargetScore,
+  provinceCode,
+  gradeStage,
+  targetScore,
   isFavorite,
 }) => {
   const [hovered, setHovered] = useState<SelectedNode | null>(null);
@@ -129,18 +139,21 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
   const [careerFilter, setCareerFilter] = useState<string>('ALL');
   const [companyRegion, setCompanyRegion] = useState<string>('ALL');
 
-  const beijingStudentRank = useMemo(
+  const prov = PROVINCE_MAP[provinceCode];
+  const stage = GRADE_STAGE_MAP[gradeStage];
+
+  const studentRank = useMemo(
     () =>
-      beijingTargetScore
-        ? estimateBeijingRankFromScore(beijingTargetScore)
+      !stage.hideGaokaoInputs && targetScore
+        ? estimateProvinceRankFromScore(provinceCode, targetScore)
         : null,
-    [beijingTargetScore]
+    [provinceCode, targetScore, stage.hideGaokaoInputs]
   );
 
-  // Reset 冲/稳/保 sub-filter whenever Beijing target score is cleared
+  // Reset 冲/稳/保 sub-filter whenever target score or province changes
   useEffect(() => {
-    if (!beijingTargetScore) setMatchFilter('ALL');
-  }, [beijingTargetScore]);
+    if (!targetScore) setMatchFilter('ALL');
+  }, [targetScore, provinceCode]);
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const nodeRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -185,22 +198,28 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
           (u) => !u.tiers.includes('985') && !u.tiers.includes('211')
         );
     }
-    if (beijingStudentRank) {
+    if (studentRank) {
       if (matchFilter !== 'ALL') {
         list = list.filter(
-          (u) => classifyBeijingMatchTier(beijingStudentRank, u) === matchFilter
+          (u) =>
+            classifyProvinceMatchTier(studentRank, u, provinceCode) ===
+            matchFilter
         );
       } else {
         // Keep only universities in the student's 冲/稳/保 band so the simulator feels crisp & actionable
         list = list
-          .filter((u) => Boolean(classifyBeijingMatchTier(beijingStudentRank, u)))
+          .filter((u) =>
+            Boolean(classifyProvinceMatchTier(studentRank, u, provinceCode))
+          )
           .sort((a, b) => {
-            const ta = classifyBeijingMatchTier(beijingStudentRank, a)!;
-            const tb = classifyBeijingMatchTier(beijingStudentRank, b)!;
+            const ta = classifyProvinceMatchTier(studentRank, a, provinceCode)!;
+            const tb = classifyProvinceMatchTier(studentRank, b, provinceCode)!;
             if (ta !== tb) return MATCH_TIER_ORDER[ta] - MATCH_TIER_ORDER[tb];
             return (
-              (a.admission?.beijingRankMin ?? 99999) -
-              (b.admission?.beijingRankMin ?? 99999)
+              (getUniversityProvinceAdmission(a, provinceCode)?.rankMin ??
+                999999) -
+              (getUniversityProvinceAdmission(b, provinceCode)?.rankMin ??
+                999999)
             );
           });
       }
@@ -220,7 +239,8 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
   }, [
     uniFilter,
     matchFilter,
-    beijingStudentRank,
+    studentRank,
+    provinceCode,
     selected,
     focusMode,
     selectedSubgraph,
@@ -655,10 +675,11 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
               ))}
             </div>
           </div>
-          {beijingStudentRank && (
+          {studentRank && (
             <div className="flex items-center gap-1">
               <span className="text-[10px] text-indigo-700 font-semibold mr-0.5">
-                北京{beijingTargetScore}分:
+                {prov.name}
+                {targetScore}分:
               </span>
               {(['ALL', '冲', '稳', '保'] as const).map((tier) => (
                 <button
@@ -811,8 +832,8 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
               const isFlagshipForSelectedMajor =
                 selected?.type === 'major' &&
                 uniMajorFlagshipSet.has(`${u.id}__${selected.id}`);
-              const bjMatchTier = beijingStudentRank
-                ? classifyBeijingMatchTier(beijingStudentRank, u)
+              const bjMatchTier = studentRank
+                ? classifyProvinceMatchTier(studentRank, u, provinceCode)
                 : null;
 
               return (
@@ -1155,16 +1176,16 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
                       >
                         {co.country}
                       </span>
-                      {co.profile?.chinaHubs.includes('北京') && (
+                      {companyHasLocalHub(co, provinceCode) && (
                         <span
                           className={`text-[10px] px-1 py-0.5 rounded font-medium ${
                             isSelected
                               ? 'bg-white/20 text-white'
                               : 'bg-indigo-50 text-indigo-700'
                           }`}
-                          title="在北京设有总部、研发中心或核心机构"
+                          title={`在${prov.name}及周边核心城市设有总部、研发或分支机构`}
                         >
-                          在京
+                          {prov.localHubLabel}
                         </span>
                       )}
                     </div>

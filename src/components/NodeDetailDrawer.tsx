@@ -29,7 +29,14 @@ import {
   CheapTestOutcome,
   CheapTestRecord,
   ABZSlotKey,
+  ProvinceCode,
+  GradeStage,
 } from '../types/graph';
+import {
+  companyHasLocalHub,
+  PROVINCE_MAP,
+} from '../data/provinceProfiles';
+import { GRADE_STAGE_MAP } from '../data/gradeStages';
 import {
   universityMap,
   majorMap,
@@ -66,7 +73,9 @@ interface NodeDetailDrawerProps {
   onClose: () => void;
   onSelectNode: (node: SelectedNode) => void;
   chosenSubjects: SubjectChoice[];
-  beijingTargetScore?: number | null;
+  provinceCode?: ProvinceCode;
+  gradeStage?: GradeStage;
+  targetScore?: number | null;
   customSignals?: TrendSignal[];
   onOpenSignalsTab?: () => void;
   isFavorite: (type: NodeType, id: string) => boolean;
@@ -133,7 +142,9 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
   onClose,
   onSelectNode,
   chosenSubjects,
-  beijingTargetScore,
+  provinceCode = 'beijing',
+  gradeStage = 'g1',
+  targetScore,
   customSignals = [],
   onOpenSignalsTab,
   isFavorite,
@@ -151,11 +162,16 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
 }) => {
   const [draftNote, setDraftNote] = useState(noteText);
   const [abzMenuOpen, setAbzMenuOpen] = useState(false);
+  const [showCheapTestInG3, setShowCheapTestInG3] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const prov = PROVINCE_MAP[provinceCode];
+  const stage = GRADE_STAGE_MAP[gradeStage];
 
   useEffect(() => {
     setDraftNote(noteText);
     setAbzMenuOpen(false);
+    setShowCheapTestInG3(false);
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
@@ -257,11 +273,14 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
 
         <p className="text-sm text-slate-700 leading-relaxed">{u.summary}</p>
 
-        {/* Admission Rank, Major Spread & Beijing Reference */}
-        <UniAdmissionCard
-          university={u}
-          beijingTargetScore={beijingTargetScore}
-        />
+        {/* Admission Rank, Major Spread & Province Reference (hidden in College stage) */}
+        {!stage.hideGaokaoInputs && (
+          <UniAdmissionCard
+            university={u}
+            provinceCode={provinceCode}
+            targetScore={targetScore}
+          />
+        )}
 
         {/* 6-Perspective University Hub */}
         <UniversityPerspectivesCard university={u} />
@@ -481,15 +500,25 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
           subjectLabel="专业「职业资本」与可迁移性"
         />
 
-        {/* Grade 10 Weekend Cheap Test */}
-        <CheapTestCard
-          nodeType="major"
-          nodeId={m.id}
-          test={m.cheapTest}
-          record={getCheapTestRecord?.('major', m.id)}
-          onSetOutcome={onSetCheapTestOutcome}
-          onSaveReflection={onSaveCheapTestReflection}
-        />
+        {/* Grade 10 Weekend Cheap Test (auto-collapsed in Grade 12 cram mode) */}
+        {stage.collapseCheapTestByDefault && !showCheapTestInG3 ? (
+          <button
+            onClick={() => setShowCheapTestInG3(true)}
+            className="w-full p-3 rounded-xl border border-dashed border-teal-300 bg-teal-50/40 hover:bg-teal-50 text-xs font-semibold text-teal-800 transition text-left flex items-center justify-between"
+          >
+            <span>高三志愿模式已默认折叠「周末低成本试错实验」</span>
+            <span className="underline">点击展开</span>
+          </button>
+        ) : (
+          <CheapTestCard
+            nodeType="major"
+            nodeId={m.id}
+            test={m.cheapTest}
+            record={getCheapTestRecord?.('major', m.id)}
+            onSetOutcome={onSetCheapTestOutcome}
+            onSaveReflection={onSaveCheapTestReflection}
+          />
+        )}
 
         {/* Courses & Traits */}
         <div className="grid grid-cols-1 gap-3">
@@ -703,7 +732,7 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
             <TrendingUp className="w-4 h-4 text-teal-600" />
             工作经验与年薪成长曲线（万元/年）
           </h3>
-          <SalaryChart data={c.salaryCurve} />
+          <SalaryChart data={c.salaryCurve} provinceCode={provinceCode} />
         </div>
 
         {/* Workforce Scale, Openings & 2019-2025 Demand Trend */}
@@ -745,15 +774,25 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
           subjectLabel="职业资本（可迁移度 / 退路宽度）"
         />
 
-        {/* Grade 10 Weekend Cheap Test */}
-        <CheapTestCard
-          nodeType="career"
-          nodeId={c.id}
-          test={c.cheapTest}
-          record={getCheapTestRecord?.('career', c.id)}
-          onSetOutcome={onSetCheapTestOutcome}
-          onSaveReflection={onSaveCheapTestReflection}
-        />
+        {/* Grade 10 Weekend Cheap Test (auto-collapsed in Grade 12 cram mode) */}
+        {stage.collapseCheapTestByDefault && !showCheapTestInG3 ? (
+          <button
+            onClick={() => setShowCheapTestInG3(true)}
+            className="w-full p-3 rounded-xl border border-dashed border-teal-300 bg-teal-50/40 hover:bg-teal-50 text-xs font-semibold text-teal-800 transition text-left flex items-center justify-between"
+          >
+            <span>高三志愿模式已默认折叠「周末低成本试错实验」</span>
+            <span className="underline">点击展开</span>
+          </button>
+        ) : (
+          <CheapTestCard
+            nodeType="career"
+            nodeId={c.id}
+            test={c.cheapTest}
+            record={getCheapTestRecord?.('career', c.id)}
+            onSetOutcome={onSetCheapTestOutcome}
+            onSaveReflection={onSaveCheapTestReflection}
+          />
+        )}
 
         <div>
           <h3 className="text-xs font-semibold text-slate-500 mb-1.5">
@@ -903,7 +942,7 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
       .map(([mid]) => majorMap.get(mid)!)
       .filter(Boolean);
 
-    const hasBeijingHub = Boolean(co.profile?.chinaHubs.includes('北京'));
+    const hasLocalHub = companyHasLocalHub(co, provinceCode);
 
     return (
       <div className="space-y-5">
@@ -914,9 +953,9 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
             <span className="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-rose-50 text-rose-800 border border-rose-200 flex items-center gap-1">
               <Globe2 className="w-3 h-3" /> {co.hq}
             </span>
-            {hasBeijingHub && (
+            {hasLocalHub && (
               <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
-                <MapPin className="w-3 h-3" /> 在京有基地
+                <MapPin className="w-3 h-3" /> {prov.localHubLabel}有基地
               </span>
             )}
             <span className="px-2 py-0.5 text-xs rounded-md bg-slate-100 text-slate-700">
