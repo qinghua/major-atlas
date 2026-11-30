@@ -237,8 +237,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base font-extrabold tracking-tight text-slate-900">
-              未来路径图谱
+              青云梯
             </h1>
+            <span className="hidden xl:inline-block text-xs font-semibold text-slate-500">
+              · 给中学生的专业·职业全景图谱
+            </span>
             {/* Interactive Province & Grade Pill */}
             <div ref={profileBoxRef} className="relative">
               <button
@@ -279,15 +282,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                             }`}
                           >
                             {p.name}
-                            {p.deepTier === 'deep' && (
-                              <span
-                                className={`ml-0.5 text-[9px] ${
-                                  active ? 'text-amber-200' : 'text-amber-600'
-                                }`}
-                              >
-                                ★
-                              </span>
-                            )}
                           </button>
                         );
                       })}
@@ -302,9 +296,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                       {PROVINCE_PROFILES.map((p) => (
                         <option key={p.code} value={p.code}>
                           {p.name}（{p.gaokaoMode} · {p.volunteeringRule} · 满分{p.maxScore}）
-                          {p.code === 'beijing' || p.verifiedSchools
-                            ? ' ★2025单校核验'
-                            : ' · 深度攻略'}
                         </option>
                       ))}
                     </select>

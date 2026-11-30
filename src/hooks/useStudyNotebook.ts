@@ -446,7 +446,7 @@ export function useStudyNotebook() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `未来路径图谱-我的规划与ABZ备份-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `青云梯-我的规划与ABZ备份-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }, [favorites, notes, customSignals, cheapTests, abzPlan]);
