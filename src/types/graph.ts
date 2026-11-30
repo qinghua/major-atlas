@@ -284,6 +284,15 @@ export interface Career {
   marketStats?: CareerMarketStats;
 }
 
+export interface CompanyProfile {
+  foundedAndScale: string; // 成立时间与规模量级
+  chinaHubs: string; // 中国/北京办公与研发基地分布
+  workRhythm: string; // 真实工作节奏与WLB实况
+  campusBar: string; // 校招学历与核心门槛
+  realPros: string[]; // 真实吸引力
+  realCons: string[]; // 真实槽点与避坑提示
+}
+
 export interface Company {
   id: string;
   name: string;
@@ -305,6 +314,7 @@ export interface Company {
   products: string[];
   hiringPreference: string;
   cultureTag: string;
+  profile?: CompanyProfile;
 }
 
 export interface UniversityMajorEdge {

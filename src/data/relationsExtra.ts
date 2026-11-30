@@ -283,5 +283,75 @@ export const CAREER_COMPANY_EDGES_EXTRA: CareerCompanyEdge[] = [
   ...buildCC('fashion-designer', ['anta-nike', 'shein-anker'], ['apple', 'xiaomi', 'mihoyo']),
   ...buildCC('counselor-coach', ['top-high-schools', 'pumch'], ['gov-ministries', 'bytedance']),
   ...buildCC('sports-health-pro', ['top-high-schools', 'anta-nike'], ['huawei', 'apple', 'gov-ministries']),
-  ...buildCC('tech-founder', ['openai', 'deepseek', 'unitree', 'mihoyo', 'dji', 'shein-anker'], ['bytedance', 'alibaba', 'google']),
+  ...buildCC('tech-founder', ['openai', 'deepseek', 'unitree', 'mihoyo', 'dji', 'shein-anker', 'zhipu-moonshot', 'game-science'], ['bytedance', 'alibaba', 'google', 'anthropic']),
+
+  // === 34 家新增全球与中国代表机构 M:N 职业映射 ===
+  // 1) 软件、AI 与互联网大厂
+  ...buildCC('ai-algo', ['anthropic', 'baidu', 'zhipu-moonshot', 'pdd', 'kuaishou', 'cambricon-hygon', 'amd', 'li-auto', 'nio-xpeng', 'hikvision', 'united-imaging'], ['jd', 'netease', 'casic', 'bgi-novogene', 'blackrock-bridgewater']),
+  ...buildCC('swe', ['anthropic', 'sap', 'baidu', 'jd', 'pdd', 'kuaishou', 'netease', 'zhipu-moonshot', 'li-auto', 'hikvision'], ['amd', 'arm', 'broadcom', 'cambricon-hygon', 'game-science', 'nio-xpeng', 'toyota-bmw', 'united-imaging', 'citic-sec', 'blackrock-bridgewater']),
+  ...buildCC('cloud-infra', ['anthropic', 'broadcom', 'sap', 'baidu', 'jd', 'zhipu-moonshot'], ['amd', 'kuaishou', 'cambricon-hygon']),
+  ...buildCC('frontend-client', ['kuaishou', 'netease'], ['baidu', 'jd', 'pdd', 'zhipu-moonshot']),
+  ...buildCC('data-scientist', ['sap', 'baidu', 'jd', 'pdd', 'kuaishou', 'blackrock-bridgewater'], ['zhipu-moonshot', 'beigene-hengrui', 'novartis-eli-lilly', 'bgi-novogene', 'citic-sec', 'bcg-bain', 'popmart-mixue', 'lvmh-loreal']),
+  ...buildCC('product-manager', ['sap', 'baidu', 'jd', 'kuaishou', 'netease', 'zhipu-moonshot'], ['anthropic', 'pdd', 'li-auto', 'popmart-mixue']),
+  ...buildCC('cybersec-eng', ['casic'], ['anthropic', 'baidu', 'jd', 'hikvision', 'avic']),
+  ...buildCC('game-dev', ['netease', 'game-science'], []),
+
+  // 2) 芯片、硬件、机器人与高端制造
+  ...buildCC('ic-design', ['amd', 'arm', 'broadcom', 'cambricon-hygon'], ['naura']),
+  ...buildCC('embedded-eng', ['arm', 'cambricon-hygon', 'naura', 'li-auto', 'nio-xpeng', 'sungrow-longi', 'hikvision', 'toyota-bmw', 'avic', 'casic', 'united-imaging'], ['amd', 'broadcom', 'boeing-ge']),
+  ...buildCC('hardware-eng', ['amd', 'broadcom', 'cambricon-hygon', 'naura', 'sungrow-longi', 'hikvision', 'casic', 'united-imaging'], ['arm', 'li-auto', 'nio-xpeng', 'toyota-bmw', 'avic']),
+  ...buildCC('robotics-ad-eng', ['baidu', 'li-auto', 'nio-xpeng'], ['jd', 'hikvision', 'toyota-bmw']),
+  ...buildCC('optical-eng', ['naura', 'hikvision', 'avic', 'united-imaging'], ['casic']),
+  ...buildCC('semiconductor-process', ['naura'], ['amd', 'broadcom', 'cambricon-hygon']),
+  ...buildCC('eda-industrial-sw', ['arm'], ['amd', 'broadcom', 'cambricon-hygon', 'boeing-ge', 'avic', 'casic']),
+  ...buildCC('iot-eng', ['hikvision'], ['arm']),
+
+  // 3) 汽车、新能源、航空航天、能源与基建
+  ...buildCC('mech-struct-eng', ['naura', 'li-auto', 'nio-xpeng', 'boeing-ge', 'toyota-bmw', 'avic', 'casic'], ['sungrow-longi', 'hikvision', 'china-railway', 'united-imaging']),
+  ...buildCC('ev-battery-eng', ['li-auto', 'nio-xpeng', 'sungrow-longi', 'toyota-bmw'], []),
+  ...buildCC('renewable-eng', ['sungrow-longi'], ['cnooc-cnpc']),
+  ...buildCC('power-grid-eng', ['sungrow-longi', 'boeing-ge'], ['cnooc-cnpc', 'china-railway']),
+  ...buildCC('aerospace-eng', ['boeing-ge', 'avic', 'casic'], ['nio-xpeng']),
+  ...buildCC('aviation-transport', ['boeing-ge', 'avic', 'china-railway'], []),
+  ...buildCC('geology-resource', ['cnooc-cnpc'], []),
+  ...buildCC('marine-career', ['cnooc-cnpc'], []),
+  ...buildCC('chem-process-eng', ['cnooc-cnpc', 'beigene-hengrui', 'lvmh-loreal'], ['naura', 'sungrow-longi', 'boeing-ge', 'avic', 'novartis-eli-lilly']),
+  ...buildCC('civil-arch-eng', ['china-railway'], []),
+  ...buildCC('hydraulic-env-eng', ['cnooc-cnpc', 'china-railway'], []),
+  ...buildCC('gis-rs-eng', [], ['baidu', 'casic', 'china-railway']),
+  ...buildCC('nuclear-eng', [], ['united-imaging']),
+
+  // 4) 医疗影像、创新药与基因测序
+  ...buildCC('med-device-eng', ['united-imaging'], ['bgi-novogene']),
+  ...buildCC('anesthesia-imaging-doc', ['united-imaging'], []),
+  ...buildCC('pharma-rd', ['beigene-hengrui', 'novartis-eli-lilly', 'bgi-novogene'], []),
+  ...buildCC('bioinfo-scientist', ['beigene-hengrui', 'novartis-eli-lilly', 'bgi-novogene'], []),
+  ...buildCC('physician', [], ['beigene-hengrui', 'novartis-eli-lilly']),
+  ...buildCC('agritech-eng', ['bgi-novogene'], ['pdd']),
+  ...buildCC('food-rd', ['popmart-mixue'], ['bgi-novogene']),
+
+  // 5) 金融、咨询、律所与商业供应链
+  ...buildCC('ib-pe-vc', ['citic-sec', 'blackrock-bridgewater'], ['bcg-bain', 'king-wood']),
+  ...buildCC('quant', ['citic-sec', 'blackrock-bridgewater'], []),
+  ...buildCC('mgmt-consulting', ['bcg-bain'], ['sap', 'lvmh-loreal']),
+  ...buildCC('cpa-finance', ['citic-sec'], ['sap', 'cnooc-cnpc', 'china-railway']),
+  ...buildCC('bank-fintech', ['citic-sec'], ['blackrock-bridgewater']),
+  ...buildCC('actuary', [], ['blackrock-bridgewater']),
+  ...buildCC('climate-esg', ['blackrock-bridgewater', 'bcg-bain'], ['sungrow-longi', 'cnooc-cnpc']),
+  ...buildCC('supply-chain-mgr', ['jd', 'pdd', 'toyota-bmw', 'popmart-mixue', 'lvmh-loreal'], ['broadcom', 'sap', 'naura', 'li-auto', 'nio-xpeng', 'sungrow-longi', 'hikvision', 'boeing-ge', 'cnooc-cnpc', 'novartis-eli-lilly', 'bcg-bain']),
+  ...buildCC('crossborder-trade', ['pdd', 'popmart-mixue'], ['jd', 'sungrow-longi', 'lvmh-loreal']),
+  ...buildCC('brand-growth', ['popmart-mixue', 'lvmh-loreal'], ['jd', 'pdd', 'kuaishou', 'netease', 'li-auto', 'nio-xpeng', 'toyota-bmw', 'beigene-hengrui', 'novartis-eli-lilly', 'bcg-bain']),
+
+  // 6) 法律、设计、内容与科研
+  ...buildCC('corporate-lawyer', ['king-wood'], ['baidu', 'pdd', 'beigene-hengrui', 'novartis-eli-lilly', 'citic-sec']),
+  ...buildCC('ip-patent-lawyer', ['king-wood'], ['arm', 'cambricon-hygon', 'naura', 'united-imaging', 'beigene-hengrui']),
+  ...buildCC('tax-specialist', ['king-wood'], ['citic-sec']),
+  ...buildCC('diplomat-gr', [], ['king-wood']),
+  ...buildCC('civil-servant', [], ['china-railway']),
+  ...buildCC('ux-id-designer', ['netease', 'game-science', 'toyota-bmw', 'popmart-mixue'], ['kuaishou', 'li-auto', 'nio-xpeng', 'lvmh-loreal']),
+  ...buildCC('fashion-designer', ['lvmh-loreal'], ['popmart-mixue']),
+  ...buildCC('film-aigc-director', ['kuaishou', 'game-science'], ['netease', 'zhipu-moonshot']),
+  ...buildCC('content-creator-pr', [], ['kuaishou', 'netease', 'game-science', 'popmart-mixue', 'lvmh-loreal']),
+  ...buildCC('ux-researcher', [], ['sap', 'baidu', 'bcg-bain']),
+  ...buildCC('scientist-prof', ['anthropic'], ['zhipu-moonshot', 'bgi-novogene']),
 ];

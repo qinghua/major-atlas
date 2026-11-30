@@ -1145,15 +1145,29 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
                     )}
                   </div>
                   <div className="flex items-center justify-between gap-1 mt-1.5">
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
-                        isSelected
-                          ? 'bg-white/20 text-white'
-                          : 'bg-rose-50 text-rose-700'
-                      }`}
-                    >
-                      {co.country}
-                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                          isSelected
+                            ? 'bg-white/20 text-white'
+                            : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {co.country}
+                      </span>
+                      {co.profile?.chinaHubs.includes('北京') && (
+                        <span
+                          className={`text-[10px] px-1 py-0.5 rounded font-medium ${
+                            isSelected
+                              ? 'bg-white/20 text-white'
+                              : 'bg-indigo-50 text-indigo-700'
+                          }`}
+                          title="在北京设有总部、研发中心或核心机构"
+                        >
+                          在京
+                        </span>
+                      )}
+                    </div>
                     <span
                       className={`text-[10px] truncate ${
                         isSelected ? 'text-rose-100' : 'text-slate-500'

@@ -1,6 +1,8 @@
 import { Company } from '../types/graph';
+import { COMPANIES_EXTRA } from './companiesExtra';
+import { COMPANY_PROFILES_MAP } from './companyProfiles';
 
-export const COMPANIES: Company[] = [
+const COMPANIES_CORE: Company[] = [
   // === 全球科技巨头 ===
   {
     id: 'nvidia',
@@ -970,3 +972,10 @@ export const COMPANIES: Company[] = [
     cultureTag: '全球运动潮流·健康活力文化',
   },
 ];
+
+export const COMPANIES: Company[] = [...COMPANIES_CORE, ...COMPANIES_EXTRA].map(
+  (co) => ({
+    ...co,
+    profile: co.profile ?? COMPANY_PROFILES_MAP[co.id],
+  })
+);

@@ -39,6 +39,13 @@ export default defineConfig({
             './src/data/careerMarketStatsPart2.ts',
             './src/data/careerSalaryCalibrated.ts',
           ],
+          'data-companies': [
+            './src/data/companies.ts',
+            './src/data/companiesExtra.ts',
+            './src/data/companyProfiles.ts',
+            './src/data/companyProfilesPart1.ts',
+            './src/data/companyProfilesPart2.ts',
+          ],
         },
       },
     },

@@ -16,6 +16,8 @@ import {
   Globe2,
   StickyNote,
   TrendingUp,
+  Clock,
+  Award,
 } from 'lucide-react';
 import {
   SelectedNode,
@@ -837,6 +839,8 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
       .map(([mid]) => majorMap.get(mid)!)
       .filter(Boolean);
 
+    const hasBeijingHub = Boolean(co.profile?.chinaHubs.includes('北京'));
+
     return (
       <div className="space-y-5">
         <div>
@@ -846,6 +850,11 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
             <span className="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-rose-50 text-rose-800 border border-rose-200 flex items-center gap-1">
               <Globe2 className="w-3 h-3" /> {co.hq}
             </span>
+            {hasBeijingHub && (
+              <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
+                <MapPin className="w-3 h-3" /> 在京有基地
+              </span>
+            )}
             <span className="px-2 py-0.5 text-xs rounded-md bg-slate-100 text-slate-700">
               {co.sector}
             </span>
@@ -873,12 +882,93 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100 text-xs text-slate-800 leading-relaxed">
-          <div className="font-semibold text-rose-900 mb-0.5">
-            人才偏好与校招画像
+        {/* Rich Company Reality Profile */}
+        {co.profile ? (
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                <Building2 className="w-3.5 h-3.5 text-rose-600" />
+                企业实况档案 · 去滤镜速览
+              </div>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 font-medium">
+                {co.companyType}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 text-xs">
+              <div className="p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div className="text-[11px] font-semibold text-slate-500 mb-0.5 flex items-center gap-1">
+                  <Building2 className="w-3 h-3 text-slate-400" /> 成立年份与体量
+                </div>
+                <div className="text-slate-800 leading-relaxed">
+                  {co.profile.foundedAndScale}
+                </div>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div className="text-[11px] font-semibold text-slate-500 mb-0.5 flex items-center gap-1">
+                  <MapPin className="w-3 h-3 text-indigo-500" /> 中国及北京研发 / 岗位分布
+                </div>
+                <div className="text-slate-800 leading-relaxed">
+                  {co.profile.chinaHubs}
+                </div>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-white border border-slate-200/80">
+                <div className="text-[11px] font-semibold text-slate-500 mb-0.5 flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-amber-500" /> 真实工作节奏与 WLB
+                </div>
+                <div className="text-slate-800 leading-relaxed">
+                  {co.profile.workRhythm}
+                </div>
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200/70">
+                <div className="text-[11px] font-semibold text-rose-900 mb-0.5 flex items-center gap-1">
+                  <Award className="w-3 h-3 text-rose-600" /> 校招硬门槛与偏好
+                </div>
+                <div className="text-slate-800 leading-relaxed">
+                  {co.profile.campusBar}
+                </div>
+                <div className="text-[11px] text-rose-800/90 mt-1 pt-1 border-t border-rose-200/50">
+                  专业画像：{co.hiringPreference}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                <div className="text-xs font-semibold text-emerald-800 mb-1.5 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  真实亮点
+                </div>
+                <ul className="space-y-1 text-[11px] text-slate-700 leading-relaxed list-disc pl-3.5">
+                  {co.profile.realPros.map((p, i) => (
+                    <li key={i}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200/70">
+                <div className="text-xs font-semibold text-rose-800 mb-1.5 flex items-center gap-1">
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                  真实槽点 / 避坑
+                </div>
+                <ul className="space-y-1 text-[11px] text-slate-700 leading-relaxed list-disc pl-3.5">
+                  {co.profile.realCons.map((c, i) => (
+                    <li key={i}>{c}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
-          {co.hiringPreference}
-        </div>
+        ) : (
+          <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-100 text-xs text-slate-800 leading-relaxed">
+            <div className="font-semibold text-rose-900 mb-0.5">
+              人才偏好与校招画像
+            </div>
+            {co.hiringPreference}
+          </div>
+        )}
 
         {/* Linked Real-world Trend Signals */}
         <NodeSignalsCard
