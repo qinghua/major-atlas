@@ -4,4 +4,43 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  build: {
+    target: 'es2018',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-charts': ['recharts'],
+          'vendor-icons': ['lucide-react'],
+          'data-unis': [
+            './src/data/universities.ts',
+            './src/data/universitiesExtra.ts',
+            './src/data/uniPerspectivesPart1.ts',
+            './src/data/uniPerspectivesPart2.ts',
+            './src/data/uniPerspectivesPart3.ts',
+            './src/data/uniAdmissionProfiles.ts',
+          ],
+          'data-majors': [
+            './src/data/majors.ts',
+            './src/data/majorsExtraPart1.ts',
+            './src/data/majorsExtraPart2.ts',
+            './src/data/majorPerspectivesPart1.ts',
+            './src/data/majorPerspectivesPart2.ts',
+            './src/data/majorRealityCheckPart1.ts',
+            './src/data/majorRealityCheckPart2.ts',
+            './src/data/majorMarketStatsPart1.ts',
+            './src/data/majorMarketStatsPart2.ts',
+          ],
+          'data-careers': [
+            './src/data/careers.ts',
+            './src/data/careersExtra.ts',
+            './src/data/careerPerspectivesPart1.ts',
+            './src/data/careerPerspectivesPart2.ts',
+            './src/data/careerMarketStatsPart1.ts',
+            './src/data/careerMarketStatsPart2.ts',
+            './src/data/careerSalaryCalibrated.ts',
+          ],
+        },
+      },
+    },
+  },
 });

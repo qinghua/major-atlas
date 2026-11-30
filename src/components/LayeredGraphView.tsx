@@ -479,7 +479,7 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
 
   useEffect(() => {
     const el = canvasRef.current;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => {
       requestAnimationFrame(recomputeLines);
     });
