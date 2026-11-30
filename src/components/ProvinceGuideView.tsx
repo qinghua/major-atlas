@@ -26,14 +26,6 @@ import {
   getUniversityProvinceAdmission,
   PROVINCE_MAP,
 } from '../data/provinceProfiles';
-import {
-  FUJIAN_2025_LINES,
-  FUJIAN_CHANNELS,
-  FUJIAN_COMBO_COMPARE,
-  FUJIAN_PROVINCIAL_SCHOOLS,
-  FUJIAN_TIMELINE,
-  FUJIAN_TRAPS,
-} from '../data/fujianGaokaoData';
 
 interface ProvinceGuideViewProps {
   provinceCode: ProvinceCode;
@@ -64,7 +56,7 @@ export const ProvinceGuideView: React.FC<ProvinceGuideViewProps> = ({
   onApplyScoreAndJump,
   onInspectNode,
 }) => {
-  // Keep Beijing's full rich curated guide 100% intact
+  // Keep Beijing's bespoke deep guide 100% intact
   if (provinceCode === 'beijing') {
     return (
       <BeijingGuideView
@@ -99,14 +91,16 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
   onInspectNode,
 }) => {
   const prov = PROVINCE_MAP[provinceCode];
-  const isFujian = provinceCode === 'fujian';
+  const guide = prov.deepGuide;
+  const verifiedSchoolCount = Object.keys(prov.verifiedSchools ?? {}).length;
 
   const defaultSliderScore = useMemo(() => {
     if (targetScore) return targetScore;
-    if (isFujian) return 620;
-    const mid = Math.round((prov.scoreAnchors[0].score + prov.specialLine) / 2);
-    return mid;
-  }, [targetScore, isFujian, prov]);
+    if (provinceCode === 'fujian') return 620;
+    if (provinceCode === 'shanghai') return 570;
+    if (provinceCode === 'hainan') return 680;
+    return Math.round((prov.scoreAnchors[0].score + prov.specialLine) / 2);
+  }, [targetScore, provinceCode, prov]);
 
   const [simScore, setSimScore] = useState<number>(defaultSliderScore);
 
@@ -142,21 +136,21 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
   }, [estRank, provinceCode, prov.name]);
 
   const quickButtons = useMemo(() => {
-    if (isFujian) return [670, 650, 640, 620, 600, 580, 550];
     const anchors = prov.scoreAnchors;
-    return anchors
-      .filter(
-        (_, i) =>
-          i === 0 ||
-          i === anchors.length - 1 ||
-          i % Math.max(1, Math.floor(anchors.length / 6)) === 0
-      )
-      .slice(0, 7)
-      .map((a) => a.score);
-  }, [isFujian, prov]);
+    if (anchors.length <= 7) return anchors.map((a) => a.score);
+    const step = Math.max(1, Math.floor((anchors.length - 1) / 6));
+    const picks: number[] = [];
+    for (let i = 0; i < anchors.length; i += step) {
+      picks.push(anchors[i].score);
+    }
+    if (!picks.includes(prov.specialLine)) picks.push(prov.specialLine);
+    return Array.from(new Set(picks))
+      .sort((a, b) => b - a)
+      .slice(0, 7);
+  }, [prov]);
 
   const sliderMin = prov.undergradLine;
-  const sliderMax = Math.min(prov.maxScore, prov.scoreAnchors[0].score + 12);
+  const sliderMax = Math.min(prov.maxScore, prov.scoreAnchors[0].score + 10);
 
   return (
     <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50 p-4 lg:p-6">
@@ -167,16 +161,17 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
             <div className="space-y-2 max-w-3xl">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-xs font-bold">
                 <MapPin className="w-3.5 h-3.5 text-amber-300" />
-                {prov.name}新高考全景攻略 · {prov.gaokaoMode} · {prov.volunteeringRule}
-                {isFujian && ' · 2025 福建教育考试院核验深度版'}
+                {prov.name}新高考深度攻略 · {prov.gaokaoMode} · {prov.volunteeringRule}
+                {verifiedSchoolCount > 0
+                  ? ` · 2025官方一分一段 + ${verifiedSchoolCount}校核验`
+                  : ' · 2025省控线核验深度版'}
               </div>
               <h2 className="text-2xl font-extrabold tracking-tight">
                 {prov.name}考生与家长升学规划实战指南
               </h2>
               <p className="text-xs sm:text-sm text-indigo-100 leading-relaxed">
-                {isFujian
-                  ? `基于 2025 福建省教育考试院官方公布物理组一分一段（实考约 19.2 万人，特控线 520 / 本科线 441，历史组特控 531 / 本科 450）及 25 所核心名校核验投档位次，串联 40 个「院校专业组」平行志愿策略与东南沿海产业就业红利。`
-                  : `${prov.name}实行「${prov.gaokaoMode}」新高考（满分 ${prov.maxScore} 分，${prov.parallelSlots}，投档模式：${prov.volunteeringRule}）。下方支持实时换算本省位次与 110 校冲/稳/保估算，并直达${prov.examAuthorityName}与阳光高考官方核验。`}
+                {guide?.heroNote ??
+                  `${prov.name}实行「${prov.gaokaoMode}」（满分 ${prov.maxScore} 分，${prov.parallelSlots}，投档模式：${prov.volunteeringRule}）。`}
               </p>
             </div>
 
@@ -218,26 +213,26 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
             </div>
             <div className="bg-white/10 rounded-xl p-3 border border-white/15">
               <div className="text-[11px] text-indigo-200">
-                2025 物理/综合特控线
+                2025 {prov.gaokaoMode === '文理分科' ? '理科一本线' : '物理/综合特控线'}
               </div>
               <div className="text-sm font-extrabold mt-0.5 text-amber-300">
                 {prov.specialLine}分
-                {isFujian && (
+                {prov.historySpecialLine && (
                   <span className="text-[10px] font-normal text-indigo-100 ml-1">
-                    (前54,409名)
+                    · 历史/文科{prov.historySpecialLine}
                   </span>
                 )}
               </div>
             </div>
             <div className="bg-white/10 rounded-xl p-3 border border-white/15">
               <div className="text-[11px] text-indigo-200">
-                2025 物理/综合本科线
+                2025 {prov.gaokaoMode === '文理分科' ? '理科二本线' : '物理/综合本科线'}
               </div>
               <div className="text-sm font-extrabold mt-0.5">
                 {prov.undergradLine}分
-                {prov.historySpecialLine && (
+                {prov.historyUndergradLine && (
                   <span className="text-[10px] font-normal text-indigo-200 ml-1">
-                    · 历史特控{prov.historySpecialLine}
+                    · 历史/文科{prov.historyUndergradLine}
                   </span>
                 )}
               </div>
@@ -245,7 +240,7 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
           </div>
         </div>
 
-        {/* === Interactive Score-to-Rank & 冲/稳/保 Radar === */}
+        {/* === 1. Interactive Score-to-Rank & 冲/稳/保 Radar === */}
         <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -255,7 +250,7 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 拖动滑块或点击分数档，实时估算{prov.name}
-                {prov.gaokaoMode === '3+1+2' ? '物理组' : '综合'}
+                {prov.gaokaoMode === '3+3' ? '综合' : '物理/理科'}
                 位次（本省高校已优先置顶标星）。
               </p>
             </div>
@@ -323,7 +318,7 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
             />
             <div className="flex justify-between text-[10px] text-slate-500 font-medium">
               <span>本科线 {prov.undergradLine}分</span>
-              <span>特控线 {prov.specialLine}分</span>
+              <span>特控/一本线 {prov.specialLine}分</span>
               <span>顶尖冲刺 {sliderMax}分</span>
             </div>
           </div>
@@ -394,7 +389,7 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
                                   {adm.scoreRef}
                                 </span>
                                 <span className="text-slate-500">
-                                  {adm.verified ? '核验' : '估算'} ·{' '}
+                                  {adm.verified ? '核验' : '校准'} ·{' '}
                                   {adm.rankMin.toLocaleString()}–
                                   {adm.rankMax.toLocaleString()}名
                                 </span>
@@ -411,29 +406,28 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
           </div>
         </section>
 
-        {/* === FUJIAN DEEP EXCLUSIVE SECTIONS === */}
-        {isFujian ? (
+        {/* === FULL 6-SECTION DEEP GUIDE FOR ALL 30 NON-BEIJING PROVINCES === */}
+        {guide && (
           <>
-            {/* Fujian Provincial Schools Reference Table */}
+            {/* 2. Local / Provincial Key Universities Ladder */}
             <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                     <Award className="w-4 h-4 text-teal-600" />
-                    福建省内重点高校 2025 物理组实测梯队速查（含省属主力校）
+                    {prov.name}本省重点高校 2025 梯队速查（985/211 + 省属保底主力）
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    除库内已完整收录的厦门大学、福州大学外，同步附上福建家庭高频保底的 4 所省属核心本科 2025 物理组参考线。
+                    结合 2025 公开批次线与本地报考热度，梳理{prov.name}家庭最核心的本土主力与保底高校梯队。
                   </p>
                 </div>
                 <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  2025 福建物理特控线 {FUJIAN_2025_LINES.physics.specialLine} 分 · 本科线{' '}
-                  {FUJIAN_2025_LINES.physics.undergradLine} 分
+                  2025 特控/一本 {prov.specialLine}分 · 本科 {prov.undergradLine}分
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {FUJIAN_PROVINCIAL_SCHOOLS.map((sc) => (
+                {guide.provincialSchools.map((sc) => (
                   <div
                     key={sc.name}
                     className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2"
@@ -457,26 +451,27 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
               </div>
             </section>
 
-            {/* Fujian 3+1+2 Combo Compare */}
+            {/* 3. Subject Combo Compare */}
             <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-4">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                   <Layers className="w-4 h-4 text-indigo-600" />
-                  福建 3+1+2 选科赋分深度 PK（一键同步回图谱测覆盖率）
+                  {prov.name} {prov.gaokaoMode} 选科与赋分深度 PK（一键同步回图谱测覆盖率）
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  福建物理/历史按原始分计入，再选 2 科按 30–100 等级赋分；点击组合可直接去「全景图谱」实测可报专业。
+                  点击任意组合右上角即可直接带入「全景图谱」实时查看 84 个专业的可报覆盖率。
                 </p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {FUJIAN_COMBO_COMPARE.map((c) => {
-                  const subjArr: SubjectChoice[] = c.combo.includes('历')
-                    ? ['历史', '政治', '地理']
-                    : c.combo.includes('生')
-                    ? ['物理', '化学', '生物']
-                    : c.combo.includes('地')
-                    ? ['物理', '化学', '地理']
-                    : ['物理', '化学', '政治'];
+                {guide.comboCompare.map((c) => {
+                  const subjArr: SubjectChoice[] =
+                    c.combo.includes('历') || c.combo.includes('文科') || c.combo.includes('文史')
+                      ? ['历史', '政治', '地理']
+                      : c.combo.includes('地')
+                      ? ['物理', '化学', '地理']
+                      : c.combo.includes('政')
+                      ? ['物理', '化学', '政治']
+                      : ['物理', '化学', '生物'];
                   return (
                     <div
                       key={c.combo}
@@ -493,7 +488,7 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
                         </div>
                         <button
                           onClick={() => onApplySubjectsAndJump(subjArr)}
-                          className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-0.5"
+                          className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-0.5 shrink-0"
                         >
                           在图谱模拟 <ArrowRight className="w-3 h-3" />
                         </button>
@@ -516,20 +511,20 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
               </div>
             </section>
 
-            {/* Fujian 4 Exclusive Channels + 4 Traps */}
+            {/* 4 & 5. 4 Exclusive Channels + 4 Traps */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-3">
                 <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-emerald-600" />
-                  福建考生专属 4 大升学与产业红利
+                  {prov.name}考生专属 4 大升学通道与产业红利
                 </h3>
                 <div className="space-y-2.5">
-                  {FUJIAN_CHANNELS.map((ch) => (
+                  {guide.channels.map((ch) => (
                     <div
                       key={ch.title}
                       className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-1"
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[10px] px-2 py-0.5 rounded-md bg-emerald-600 text-white font-bold">
                           {ch.tag}
                         </span>
@@ -548,10 +543,10 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
               <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-3">
                 <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-rose-600" />
-                  福建志愿填报最容易踩的 4 个暗雷
+                  {prov.name}志愿填报最容易踩的 4 个暗雷
                 </h3>
                 <div className="space-y-2.5">
-                  {FUJIAN_TRAPS.map((t) => (
+                  {guide.traps.map((t) => (
                     <div
                       key={t.title}
                       className="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200/70 space-y-1"
@@ -568,14 +563,28 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
               </section>
             </div>
 
-            {/* Fujian 36-Month Timeline */}
+            {/* 6. 3-Year High School Roadmap */}
             <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-4">
-              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-indigo-600" />
-                福建高中三年关键规划时间轴
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-indigo-600" />
+                  {prov.name}高中三年关键规划时间轴
+                </h3>
+                <span className="text-[11px] text-slate-500">
+                  最终当年分数与招生计划请以{' '}
+                  <a
+                    href={prov.examAuthorityUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-indigo-700 font-semibold underline"
+                  >
+                    {prov.examAuthorityName}
+                  </a>{' '}
+                  官方发布为准
+                </span>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {FUJIAN_TIMELINE.map((item) => (
+                {guide.timeline.map((item) => (
                   <div
                     key={item.stage}
                     className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
@@ -599,57 +608,6 @@ const DynamicProvinceGuideInner: React.FC<ProvinceGuideViewProps> = ({
               </div>
             </section>
           </>
-        ) : (
-          /* === UNIVERSAL 29-PROVINCE HIGHLIGHTS & TRAPS === */
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-3">
-              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-600" />
-                {prov.name}高考核心规则与本地升学亮点
-              </h3>
-              <ul className="space-y-2.5">
-                {prov.keyHighlights.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/70 text-xs text-slate-800 leading-relaxed flex items-start gap-2"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-3">
-              <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-600" />
-                {prov.name}志愿填报与选科避坑提醒
-              </h3>
-              <ul className="space-y-2.5">
-                {prov.traps.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="p-3 rounded-xl bg-rose-50/60 border border-rose-200/70 text-xs text-slate-800 leading-relaxed flex items-start gap-2"
-                  >
-                    <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
-                说明：本省 110 校估算基于全国物理类排位模型结合本省考生体量与本省高校招生保护系数换算；最终志愿填报请务必以{' '}
-                <a
-                  href={prov.examAuthorityUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-indigo-700 font-semibold underline"
-                >
-                  {prov.examAuthorityName}
-                </a>{' '}
-                当年公布的一分一段表与招生计划为准。
-              </div>
-            </section>
-          </div>
         )}
       </div>
     </div>

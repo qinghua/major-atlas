@@ -99,9 +99,53 @@ export type ProvinceCode =
 
 export type GradeStage = 'middle' | 'g1' | 'g2' | 'g3' | 'college';
 
-export type GaokaoMode = '3+3' | '3+1+2';
+export type GaokaoMode = '3+3' | '3+1+2' | '文理分科';
 
-export type VolunteeringRule = '院校专业组' | '专业+院校';
+export type VolunteeringRule = '院校专业组' | '专业+院校' | '平行志愿(文理)';
+
+export interface ProvincialSchoolRef {
+  name: string;
+  city: string;
+  tier: string;
+  score2025: string;
+  rank2025: string;
+  highlight: string;
+}
+
+export interface ProvinceComboItem {
+  combo: string;
+  code: string;
+  coverage: string;
+  pros: string;
+  cons: string;
+  bestFor: string;
+}
+
+export interface ProvinceChannelItem {
+  tag: string;
+  title: string;
+  desc: string;
+}
+
+export interface ProvinceTrapItem {
+  title: string;
+  detail: string;
+}
+
+export interface ProvinceTimelineItem {
+  stage: string;
+  timing: string;
+  actions: string[];
+}
+
+export interface ProvinceDeepGuide {
+  heroNote: string;
+  provincialSchools: ProvincialSchoolRef[];
+  comboCompare: ProvinceComboItem[];
+  channels: ProvinceChannelItem[];
+  traps: ProvinceTrapItem[];
+  timeline: ProvinceTimelineItem[];
+}
 
 export interface ScoreRankAnchor {
   score: number;
@@ -139,6 +183,7 @@ export interface ProvinceProfile {
   localBonusFactor: number; // 本省高校位次适度放宽系数
   keyHighlights: string[];
   traps: string[];
+  deepGuide?: ProvinceDeepGuide;
 }
 
 export interface UniversityAdmissionProfile {

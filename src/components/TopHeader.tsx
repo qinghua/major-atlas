@@ -258,7 +258,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-xs font-extrabold text-slate-800">
-                        1. 切换所在省份（全国 31 省市）
+                        1. 切换所在省份（全国 31 省全量深度版）
                       </span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">
                         {prov.gaokaoMode} · {prov.volunteeringRule}
@@ -302,7 +302,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                       {PROVINCE_PROFILES.map((p) => (
                         <option key={p.code} value={p.code}>
                           {p.name}（{p.gaokaoMode} · {p.volunteeringRule} · 满分{p.maxScore}）
-                          {p.deepTier === 'deep' ? ' ★深度精校' : ''}
+                          {p.code === 'beijing' || p.verifiedSchools
+                            ? ' ★2025单校核验'
+                            : ' · 深度攻略'}
                         </option>
                       ))}
                     </select>
