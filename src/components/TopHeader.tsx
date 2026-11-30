@@ -15,6 +15,7 @@ import {
   ChevronDown,
   Share2,
   Check,
+  Layers,
 } from 'lucide-react';
 import { UNIVERSITIES } from '../data/universities';
 import { MAJORS } from '../data/majors';
@@ -60,6 +61,8 @@ interface SearchHit {
   subtitle: string;
 }
 
+type SearchScope = 'all' | NodeType;
+
 export const TopHeader: React.FC<TopHeaderProps> = ({
   activeTab,
   onChangeTab,
@@ -72,10 +75,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onChangeGradeStage,
 }) => {
   const [query, setQuery] = useState('');
+  const [searchScope, setSearchScope] = useState<SearchScope>('all');
+  const [scopeOpen, setScopeOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const profileBoxRef = useRef<HTMLDivElement | null>(null);
 
   const prov = PROVINCE_MAP[provinceCode];
@@ -88,6 +94,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         !searchBoxRef.current.contains(e.target as Node)
       ) {
         setOpen(false);
+        setScopeOpen(false);
       }
       if (
         profileBoxRef.current &&
@@ -118,69 +125,139 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     if (!q) return [];
     const hits: SearchHit[] = [];
 
-    for (const u of UNIVERSITIES) {
-      if (
-        u.name.toLowerCase().includes(q) ||
-        u.shortName.toLowerCase().includes(q) ||
-        u.city.toLowerCase().includes(q) ||
-        u.englishName.toLowerCase().includes(q) ||
-        u.tags.some((t) => t.toLowerCase().includes(q))
-      ) {
-        hits.push({
-          type: 'university',
-          id: u.id,
-          title: u.name,
-          subtitle: `${u.tiers.slice(0, 2).join('/')} · ${u.city}`,
-        });
+    if (searchScope === 'all' || searchScope === 'university') {
+      for (const u of UNIVERSITIES) {
+        if (
+          u.name.toLowerCase().includes(q) ||
+          u.shortName.toLowerCase().includes(q) ||
+          u.city.toLowerCase().includes(q) ||
+          u.englishName.toLowerCase().includes(q) ||
+          u.tags.some((t) => t.toLowerCase().includes(q))
+        ) {
+          hits.push({
+            type: 'university',
+            id: u.id,
+            title: u.name,
+            subtitle: `${u.tiers.slice(0, 2).join('/')} · ${u.city}`,
+          });
+        }
       }
     }
-    for (const m of MAJORS) {
-      if (
-        m.name.toLowerCase().includes(q) ||
-        m.discipline.toLowerCase().includes(q) ||
-        m.summary.toLowerCase().includes(q) ||
-        m.zhangXuefeng.quoteSummary.toLowerCase().includes(q)
-      ) {
-        hits.push({
-          type: 'major',
-          id: m.id,
-          title: m.name,
-          subtitle: `${m.discipline} · ${m.subjectReq.code} · ${m.zhangXuefeng.verdict}`,
-        });
+    if (searchScope === 'all' || searchScope === 'major') {
+      for (const m of MAJORS) {
+        if (
+          m.name.toLowerCase().includes(q) ||
+          m.discipline.toLowerCase().includes(q) ||
+          m.summary.toLowerCase().includes(q) ||
+          m.zhangXuefeng.quoteSummary.toLowerCase().includes(q)
+        ) {
+          hits.push({
+            type: 'major',
+            id: m.id,
+            title: m.name,
+            subtitle: `${m.discipline} · ${m.subjectReq.code} · ${m.zhangXuefeng.verdict}`,
+          });
+        }
       }
     }
-    for (const c of CAREERS) {
-      if (
-        c.name.toLowerCase().includes(q) ||
-        c.englishName.toLowerCase().includes(q) ||
-        c.category.toLowerCase().includes(q)
-      ) {
-        hits.push({
-          type: 'career',
-          id: c.id,
-          title: c.name,
-          subtitle: `${c.category} · ${c.salaryRangeSummary}`,
-        });
+    if (searchScope === 'all' || searchScope === 'career') {
+      for (const c of CAREERS) {
+        if (
+          c.name.toLowerCase().includes(q) ||
+          c.englishName.toLowerCase().includes(q) ||
+          c.category.toLowerCase().includes(q)
+        ) {
+          hits.push({
+            type: 'career',
+            id: c.id,
+            title: c.name,
+            subtitle: `${c.category} · ${c.salaryRangeSummary}`,
+          });
+        }
       }
     }
-    for (const co of COMPANIES) {
-      if (
-        co.name.toLowerCase().includes(q) ||
-        co.englishName.toLowerCase().includes(q) ||
-        co.country.toLowerCase().includes(q) ||
-        co.sector.toLowerCase().includes(q) ||
-        co.products.some((p) => p.toLowerCase().includes(q))
-      ) {
-        hits.push({
-          type: 'company',
-          id: co.id,
-          title: co.name,
-          subtitle: `${co.hq} · ${co.sector}`,
-        });
+    if (searchScope === 'all' || searchScope === 'company') {
+      for (const co of COMPANIES) {
+        if (
+          co.name.toLowerCase().includes(q) ||
+          co.englishName.toLowerCase().includes(q) ||
+          co.country.toLowerCase().includes(q) ||
+          co.sector.toLowerCase().includes(q) ||
+          co.products.some((p) => p.toLowerCase().includes(q))
+        ) {
+          hits.push({
+            type: 'company',
+            id: co.id,
+            title: co.name,
+            subtitle: `${co.hq} · ${co.sector}`,
+          });
+        }
       }
     }
-    return hits.slice(0, 14);
-  }, [query]);
+    return hits.slice(0, searchScope === 'all' ? 14 : 20);
+  }, [query, searchScope]);
+
+  const scopeOptions: {
+    id: SearchScope;
+    label: string;
+    count: number;
+    placeholder: string;
+    buttonStyle: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: 'all',
+      label: '全部',
+      count:
+        UNIVERSITIES.length +
+        MAJORS.length +
+        CAREERS.length +
+        COMPANIES.length,
+      placeholder: '搜索大学 / 专业 / 职业 / 公司...',
+      buttonStyle:
+        'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-slate-200',
+      icon: <Layers className="w-3.5 h-3.5 text-slate-500" />,
+    },
+    {
+      id: 'university',
+      label: '大学',
+      count: UNIVERSITIES.length,
+      placeholder: `搜索 ${UNIVERSITIES.length} 所高校（校名/城市/985）...`,
+      buttonStyle:
+        'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200',
+      icon: <GraduationCap className="w-3.5 h-3.5 text-indigo-600" />,
+    },
+    {
+      id: 'major',
+      label: '专业',
+      count: MAJORS.length,
+      placeholder: `搜索 ${MAJORS.length} 个专业（专业名/门类）...`,
+      buttonStyle:
+        'bg-teal-50 hover:bg-teal-100 text-teal-700 border-teal-200',
+      icon: <BookOpen className="w-3.5 h-3.5 text-teal-600" />,
+    },
+    {
+      id: 'career',
+      label: '职业',
+      count: CAREERS.length,
+      placeholder: `搜索 ${CAREERS.length} 个职业方向...`,
+      buttonStyle:
+        'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200',
+      icon: <Briefcase className="w-3.5 h-3.5 text-amber-600" />,
+    },
+    {
+      id: 'company',
+      label: '公司',
+      count: COMPANIES.length,
+      placeholder: `搜索 ${COMPANIES.length} 家企业与机构...`,
+      buttonStyle:
+        'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200',
+      icon: <Building2 className="w-3.5 h-3.5 text-rose-600" />,
+    },
+  ];
+
+  const activeScopeMeta =
+    scopeOptions.find((item) => item.id === searchScope) ?? scopeOptions[0];
 
   const typeMeta: Record<
     NodeType,
@@ -389,34 +466,135 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         })}
       </nav>
 
-      {/* Global Search */}
-      <div ref={searchBoxRef} className="relative w-full sm:w-64 lg:w-72">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          type="text"
-          value={query}
-          onFocus={() => setOpen(true)}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setOpen(true);
+      {/* Global Search + Scope Switcher */}
+      <div
+        ref={searchBoxRef}
+        className="relative w-full sm:w-72 lg:w-80 flex items-center gap-1.5"
+      >
+        <div className="relative flex-1 min-w-0">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={query}
+            onFocus={() => {
+              setScopeOpen(false);
+              setOpen(true);
+            }}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setScopeOpen(false);
+              setOpen(true);
+            }}
+            placeholder={activeScopeMeta.placeholder}
+            className="w-full pl-9 pr-7 py-1.5 text-xs bg-slate-100 focus:bg-white border border-transparent focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 rounded-xl outline-none transition"
+          />
+          {query && (
+            <button
+              onClick={() => setQuery('')}
+              aria-label="清空搜索词"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Scope Selector Button */}
+        <button
+          type="button"
+          onClick={() => {
+            setScopeOpen((v) => !v);
+            setOpen(false);
           }}
-          placeholder="搜索大学 / 专业 / 职业 / 公司..."
-          className="w-full pl-9 pr-8 py-1.5 text-xs bg-slate-100 focus:bg-white border border-transparent focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 rounded-xl outline-none transition"
-        />
-        {query && (
-          <button
-            onClick={() => setQuery('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
+          title="切换搜索范围（默认搜全部，可按大学/专业/职业/公司筛选）"
+          className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${activeScopeMeta.buttonStyle}`}
+        >
+          <span>{activeScopeMeta.label}</span>
+          <ChevronDown
+            className={`w-3.5 h-3.5 transition-transform ${
+              scopeOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {/* Scope Selector Dropdown */}
+        {scopeOpen && (
+          <div className="absolute right-0 top-full mt-1.5 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 z-50">
+            <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              切换搜索范围
+            </div>
+            {scopeOptions.map((opt) => {
+              const active = opt.id === searchScope;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setSearchScope(opt.id);
+                    setScopeOpen(false);
+                    if (query.trim()) {
+                      setOpen(true);
+                    } else {
+                      searchInputRef.current?.focus();
+                    }
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-xs transition ${
+                    active
+                      ? 'bg-indigo-50 text-indigo-800 font-bold'
+                      : 'text-slate-700 hover:bg-slate-50 font-medium'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    {opt.icon}
+                    <span>{opt.label}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="text-[10px] text-slate-400 font-normal">
+                      {opt.count}
+                    </span>
+                    {active && <Check className="w-3.5 h-3.5 text-indigo-600" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         )}
 
+        {/* Search Results Dropdown */}
         {open && query.trim() && (
-          <div className="absolute right-0 mt-1.5 w-full sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50 max-h-96 overflow-y-auto custom-scrollbar">
+          <div className="absolute right-0 top-full mt-1.5 w-full sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50 max-h-96 overflow-y-auto custom-scrollbar">
+            {searchScope !== 'all' && (
+              <div className="px-3.5 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span>
+                  仅搜索「<strong className="text-slate-700">{activeScopeMeta.label}</strong>」
+                  {results.length > 0 ? ` · ${results.length} 条结果` : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSearchScope('all')}
+                  className="text-indigo-600 hover:text-indigo-800 font-semibold"
+                >
+                  搜全部
+                </button>
+              </div>
+            )}
             {results.length === 0 ? (
-              <div className="p-4 text-center text-xs text-slate-500">
-                未找到与“{query}”相关的节点
+              <div className="p-4 text-center text-xs text-slate-500 space-y-2">
+                <div>
+                  {searchScope === 'all'
+                    ? `未找到与“${query}”相关的节点`
+                    : `在「${activeScopeMeta.label}」中未找到与“${query}”相关的节点`}
+                </div>
+                {searchScope !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchScope('all')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold transition"
+                  >
+                    切换为「全部」重新搜索
+                  </button>
+                )}
               </div>
             ) : (
               <div className="divide-y divide-slate-100">
