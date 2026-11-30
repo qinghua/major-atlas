@@ -1134,7 +1134,7 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
   const cfg = headerConfig[selected.type];
 
   return (
-    <aside className="absolute inset-y-0 right-0 z-40 w-full sm:w-[430px] lg:w-[450px] bg-white border-l border-slate-200 shadow-2xl flex flex-col">
+    <aside className="fixed inset-0 md:absolute md:inset-y-0 md:left-auto md:right-0 z-40 w-full sm:w-[430px] lg:w-[450px] bg-white border-l border-slate-200 shadow-2xl flex flex-col">
       {/* Drawer Header */}
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50/80 shrink-0">
         <div className="flex items-center gap-2">

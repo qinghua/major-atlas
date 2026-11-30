@@ -209,7 +209,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
 
       {/* Row 2: Development Path Tags + Dynamic Province Target Score Simulator */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-0.5">
+        <div className="flex items-center gap-1.5 min-w-0 max-w-full overflow-x-auto custom-scrollbar pb-0.5">
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 shrink-0 mr-1">
             <Filter className="w-3.5 h-3.5 text-indigo-500" />
             发展方向：

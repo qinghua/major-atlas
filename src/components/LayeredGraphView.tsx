@@ -155,6 +155,15 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
     if (!targetScore) setMatchFilter('ALL');
   }, [targetScore, provinceCode]);
 
+  const hScrollRef = useRef<HTMLDivElement | null>(null);
+  const colHeaderRefs = useRef<(HTMLDivElement | null)[]>([
+    null,
+    null,
+    null,
+    null,
+  ]);
+  const [activeMobileCol, setActiveMobileCol] = useState<number>(0);
+
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const nodeRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const [lines, setLines] = useState<CurveLine[]>([]);
@@ -511,6 +520,60 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
     requestAnimationFrame(recomputeLines);
   }, [recomputeLines]);
 
+  const handleHorizontalScroll = useCallback(() => {
+    const scroller = hScrollRef.current;
+    if (!scroller) return;
+    const scrollLeft = scroller.scrollLeft;
+    const maxScroll = Math.max(1, scroller.scrollWidth - scroller.clientWidth);
+    if (scrollLeft <= 16) {
+      setActiveMobileCol(0);
+      return;
+    }
+    if (scrollLeft >= maxScroll - 16) {
+      setActiveMobileCol(3);
+      return;
+    }
+    const scrollerLeft = scroller.getBoundingClientRect().left;
+    let nearest = 0;
+    let minDist = Infinity;
+    colHeaderRefs.current.forEach((el, idx) => {
+      if (!el) return;
+      const dist = Math.abs(el.getBoundingClientRect().left - scrollerLeft - 16);
+      if (dist < minDist) {
+        minDist = dist;
+        nearest = idx;
+      }
+    });
+    setActiveMobileCol(nearest);
+  }, []);
+
+  const scrollToColumn = useCallback((idx: number) => {
+    const scroller = hScrollRef.current;
+    const colEl = colHeaderRefs.current[idx];
+    if (!scroller || !colEl) return;
+    setActiveMobileCol(idx);
+    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    const targetLeft =
+      idx === 0
+        ? 0
+        : idx === 3
+        ? maxScroll
+        : Math.min(
+            maxScroll,
+            Math.max(
+              0,
+              scroller.scrollLeft +
+                (colEl.getBoundingClientRect().left -
+                  scroller.getBoundingClientRect().left) -
+                16
+            )
+          );
+    scroller.scrollTo({
+      left: targetLeft,
+      behavior: 'smooth',
+    });
+  }, []);
+
   const handleCardClick = (type: NodeType, id: string) => {
     if (selected?.type === type && selected?.id === id) {
       onOpenDrawer();
@@ -520,7 +583,7 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0">
+    <div className="flex flex-col flex-1 min-h-0 min-w-0 w-full">
       {/* Contextual Status / Quick-Start Strip */}
       <div className="px-4 lg:px-6 py-2.5 bg-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
         {selected && selectedSubgraph ? (
@@ -550,7 +613,7 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
             </span>
           </div>
         ) : (
-          <div className="flex items-center gap-2 overflow-x-auto custom-scrollbar py-0.5">
+          <div className="flex items-center gap-2 min-w-0 max-w-full overflow-x-auto custom-scrollbar py-0.5">
             <span className="text-xs font-medium text-slate-500 shrink-0 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
               点击任意节点点亮全链路，或试试：
@@ -645,10 +708,74 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
         </div>
       </div>
 
-      {/* 4-Column Headers + Mini Filters */}
-      <div className="grid grid-cols-4 gap-5 lg:gap-9 px-4 lg:px-6 pt-3 pb-2 bg-slate-50 shrink-0 min-w-[920px]">
-        {/* Col 1 Header */}
-        <div className="flex flex-col gap-1.5">
+      {/* Mobile / Narrow-Screen Quick Column Switcher */}
+      <div className="lg:hidden px-3 py-1.5 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar">
+          {[
+            {
+              idx: 0,
+              label: '大学',
+              count: visibleUniversities.length,
+              activeCls: 'bg-indigo-600 text-white border-indigo-600',
+            },
+            {
+              idx: 1,
+              label: '专业',
+              count: visibleMajors.length,
+              activeCls: 'bg-teal-600 text-white border-teal-600',
+            },
+            {
+              idx: 2,
+              label: '职业',
+              count: visibleCareers.length,
+              activeCls: 'bg-amber-600 text-white border-amber-600',
+            },
+            {
+              idx: 3,
+              label: '公司',
+              count: visibleCompanies.length,
+              activeCls: 'bg-rose-600 text-white border-rose-600',
+            },
+          ].map((tab) => {
+            const isActive = activeMobileCol === tab.idx;
+            return (
+              <button
+                key={tab.idx}
+                type="button"
+                onClick={() => scrollToColumn(tab.idx)}
+                className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                  isActive
+                    ? tab.activeCls
+                    : 'bg-white text-slate-600 border-slate-200'
+                }`}
+              >
+                {tab.label}
+                <span className="ml-0.5 opacity-80">({tab.count})</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-[10px] text-slate-400 shrink-0 hidden sm:inline">
+          ← 左右滑动查看全部 4 栏 →
+        </span>
+      </div>
+
+      {/* Unified Horizontal Scroll Container (Headers + 4 Columns + SVG Overlay move in lockstep) */}
+      <div
+        ref={hScrollRef}
+        onScroll={handleHorizontalScroll}
+        className="w-full min-w-0 flex-1 overflow-x-auto overflow-y-hidden bg-slate-50 custom-scrollbar"
+      >
+        <div className="min-w-[960px] w-full h-[74dvh] min-h-[460px] md:h-full md:min-h-0 flex flex-col">
+          {/* 4-Column Headers + Mini Filters */}
+          <div className="grid grid-cols-4 gap-5 lg:gap-9 px-4 lg:px-6 pt-3 pb-2 bg-slate-50 shrink-0">
+            {/* Col 1 Header */}
+            <div
+              ref={(el) => {
+                colHeaderRefs.current[0] = el;
+              }}
+              className="flex flex-col gap-1.5"
+            >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-sm font-bold text-indigo-900">
               <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
@@ -705,7 +832,12 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
         </div>
 
         {/* Col 2 Header */}
-        <div className="flex flex-col gap-1.5">
+        <div
+          ref={(el) => {
+            colHeaderRefs.current[1] = el;
+          }}
+          className="flex flex-col gap-1.5"
+        >
           <div className="flex items-center justify-between gap-1">
             <div className="flex items-center gap-1.5 text-sm font-bold text-teal-900">
               <span className="w-6 h-6 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center">
@@ -737,7 +869,12 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
         </div>
 
         {/* Col 3 Header */}
-        <div className="flex flex-col gap-1.5">
+        <div
+          ref={(el) => {
+            colHeaderRefs.current[2] = el;
+          }}
+          className="flex flex-col gap-1.5"
+        >
           <div className="flex items-center justify-between gap-1">
             <div className="flex items-center gap-1.5 text-sm font-bold text-amber-900">
               <span className="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
@@ -767,7 +904,12 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
         </div>
 
         {/* Col 4 Header */}
-        <div className="flex flex-col gap-1.5">
+        <div
+          ref={(el) => {
+            colHeaderRefs.current[3] = el;
+          }}
+          className="flex flex-col gap-1.5"
+        >
           <div className="flex items-center justify-between gap-1">
             <div className="flex items-center gap-1.5 text-sm font-bold text-rose-900">
               <span className="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
@@ -793,10 +935,10 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
         </div>
       </div>
 
-      {/* Main Scrollable 4-Column Graph Canvas with SVG Overlay */}
+      {/* Main 4-Column Graph Canvas with SVG Overlay */}
       <div
         ref={canvasRef}
-        className="relative flex-1 min-h-0 overflow-x-auto overflow-y-hidden bg-slate-50"
+        className="relative flex-1 min-h-0 overflow-hidden bg-slate-50"
       >
         {/* Dynamic Bezier SVG Overlay */}
         <svg
@@ -818,7 +960,7 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
           ))}
         </svg>
 
-        <div className="grid grid-cols-4 gap-5 lg:gap-9 px-4 lg:px-6 pb-6 h-full min-w-[920px] relative z-20">
+        <div className="grid grid-cols-4 gap-5 lg:gap-9 px-4 lg:px-6 pb-6 h-full relative z-20">
           {/* Column 1: Universities */}
           <div
             onScroll={handleColScroll}
@@ -1204,6 +1346,8 @@ export const LayeredGraphView: React.FC<LayeredGraphViewProps> = ({
               <EmptyColHint text="当前筛选下无匹配机构" />
             )}
           </div>
+        </div>
+      </div>
         </div>
       </div>
     </div>

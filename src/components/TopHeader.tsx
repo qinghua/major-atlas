@@ -441,7 +441,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       </div>
 
       {/* Navigation Tabs */}
-      <nav className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+      <nav className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl max-w-full overflow-x-auto custom-scrollbar">
         {navItems.map((item) => {
           const active = activeTab === item.id;
           return (

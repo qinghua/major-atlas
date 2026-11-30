@@ -186,7 +186,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-slate-50">
+    <div className="min-h-[100dvh] md:h-screen w-full flex flex-col overflow-x-hidden md:overflow-hidden bg-slate-50">
       <TopHeader
         activeTab={activeTab}
         onChangeTab={handleChangeTab}
@@ -213,7 +213,7 @@ export function App() {
         />
       )}
 
-      <div className="flex-1 flex relative overflow-hidden">
+      <div className="flex-1 flex min-w-0 relative md:overflow-hidden">
         {activeTab === 'graph' && (
           <LayeredGraphView
             selected={selected}
