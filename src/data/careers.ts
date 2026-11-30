@@ -3,6 +3,8 @@ import { CAREERS_EXTRA } from './careersExtra';
 import { CAREER_PERSPECTIVES_MAP } from './careerPerspectives';
 import { CAREER_MARKET_STATS_MAP } from './careerMarketStats';
 import { CAREER_SALARY_CALIBRATED } from './careerSalaryCalibrated';
+import { CAREER_CAREER_CAPITAL_MAP } from './careerCapitalCareers';
+import { CAREER_CHEAP_TESTS_MAP } from './cheapTestsCareers';
 
 const CAREERS_CORE: Career[] = [
   // === 软件与AI ===
@@ -951,6 +953,8 @@ export const CAREERS: Career[] = [...CAREERS_CORE, ...CAREERS_EXTRA].map(
       salaryCurve: cal?.salaryCurve ?? c.salaryCurve,
       perspectives: c.perspectives ?? CAREER_PERSPECTIVES_MAP[c.id],
       marketStats: c.marketStats ?? CAREER_MARKET_STATS_MAP[c.id],
+      careerCapital: c.careerCapital ?? CAREER_CAREER_CAPITAL_MAP[c.id],
+      cheapTest: c.cheapTest ?? CAREER_CHEAP_TESTS_MAP[c.id],
     };
   }
 );

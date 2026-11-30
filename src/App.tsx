@@ -190,7 +190,14 @@ export function App() {
           <NotebookView
             favorites={notebook.favorites}
             notes={notebook.notes}
+            cheapTests={notebook.cheapTests}
+            abzPlan={notebook.abzPlan}
             onToggleFavorite={notebook.toggleFavorite}
+            onSetCheapTestOutcome={notebook.setCheapTestOutcome}
+            onUpdateAbzSlot={notebook.updateAbzSlot}
+            onToggleNodeInAbzSlot={notebook.toggleNodeInAbzSlot}
+            onApplyAbzPreset={notebook.applyAbzPreset}
+            onResetAbzPlan={notebook.resetAbzPlan}
             onInspectNode={handleSelectNode}
             onExportBackup={notebook.exportBackup}
             onImportBackup={notebook.importBackup}
@@ -213,6 +220,11 @@ export function App() {
             onAddCompareUni={handleAddCompareUni}
             onAddCompareMajor={handleAddCompareMajor}
             onAddCompareCareer={handleAddCompareCareer}
+            getCheapTestRecord={notebook.getCheapTestRecord}
+            onSetCheapTestOutcome={notebook.setCheapTestOutcome}
+            onSaveCheapTestReflection={notebook.saveCheapTestReflection}
+            isNodeInAbzSlot={notebook.isNodeInAbzSlot}
+            onToggleNodeInAbzSlot={notebook.toggleNodeInAbzSlot}
           />
         )}
       </div>

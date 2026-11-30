@@ -173,6 +173,51 @@ export interface MajorMarketStats {
   destinationMix: MajorDestinationSlice[];
 }
 
+export interface CareerCapital {
+  transferability: 1 | 2 | 3 | 4 | 5; // 跨行业硬技能可迁移度
+  credentialPower: 1 | 2 | 3 | 4 | 5; // 学历/平台/执业证背书力
+  optionality: 1 | 2 | 3 | 4 | 5; // 进退宽度与抗行业波动退路
+  verdictTag: '高资本跳板' | '硬核专精壁垒' | '稳健保底型' | '路径较窄需谨慎';
+  capitalSummary: string; // 一句话点破攒下什么筹码、5年后路变宽还是变窄
+  bestPivots: string[]; // 2-3个最现实的跨界/退路方向
+}
+
+export interface CheapTest {
+  title: string; // 简短响亮的周末试水任务名
+  duration: string; // 预计投入时长，如 "约 4–6 小时（1个周末）"
+  cost: string; // 经济成本，如 "免费（有电脑即可）"
+  actionSteps: string[]; // 2-3步适合高一生的具体低成本动作
+  greenSignal: string; // 做完后说明个人匹配度(Personal Fit)高的真实体感
+  redSignal: string; // 说明可能只是滤镜/不适合的劝退信号
+}
+
+export type CheapTestOutcome = 'todo' | 'fit' | 'meh' | 'avoid';
+
+export interface CheapTestRecord {
+  nodeKey: string; // 'major:cs' | 'career:ai-algo'
+  outcome: CheapTestOutcome;
+  reflection?: string;
+  updatedAt: string;
+}
+
+export type ABZSlotKey = 'planA' | 'planB' | 'planZ';
+
+export interface ABZSlot {
+  headline: string;
+  universityIds: string[];
+  majorIds: string[];
+  careerIds: string[];
+  companyIds: string[];
+  triggerNote: string; // 触发条件、核心假设与下一步验证动作
+}
+
+export interface ABZPlan {
+  planA: ABZSlot;
+  planB: ABZSlot;
+  planZ: ABZSlot;
+  updatedAt?: string;
+}
+
 export interface Major {
   id: string;
   name: string;
@@ -190,6 +235,8 @@ export interface Major {
   zhangXuefeng: ZhangXuefengReview;
   perspectives?: MajorPerspectives;
   marketStats?: MajorMarketStats;
+  careerCapital?: CareerCapital;
+  cheapTest?: CheapTest;
 }
 
 export interface SalaryPoint {
@@ -282,6 +329,8 @@ export interface Career {
   outlook: string;
   perspectives?: CareerPerspectives;
   marketStats?: CareerMarketStats;
+  careerCapital?: CareerCapital;
+  cheapTest?: CheapTest;
 }
 
 export interface CompanyProfile {

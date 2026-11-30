@@ -631,6 +631,26 @@ export const CompareView: React.FC<CompareViewProps> = ({
                       </span>
                     </div>
                   </div>
+                  {c.careerCapital && (
+                    <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/70 space-y-1 text-xs">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-indigo-900">
+                          🧱 职业资本
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-indigo-800 border border-indigo-200 font-semibold">
+                          {c.careerCapital.verdictTag}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-700">
+                        可迁移 <strong>{c.careerCapital.transferability}/5</strong> · 背书{' '}
+                        <strong>{c.careerCapital.credentialPower}/5</strong> · 退路{' '}
+                        <strong>{c.careerCapital.optionality}/5</strong>
+                      </div>
+                      <p className="text-[11px] text-slate-600 leading-snug">
+                        {c.careerCapital.capitalSummary}
+                      </p>
+                    </div>
+                  )}
                   <div className="pt-2 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
                     <strong className="text-slate-800">前景洞察：</strong>
                     {c.outlook}
@@ -793,6 +813,27 @@ export const CompareView: React.FC<CompareViewProps> = ({
                           应届~{avgSal.fresh}万 → 5年~{avgSal.fiveYear}万 → 10年~
                           {avgSal.tenYear}万
                         </span>
+                      </div>
+                    )}
+
+                    {m.careerCapital && (
+                      <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/70 space-y-1 text-xs">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-bold text-indigo-900">
+                            🧱 职业资本与退路
+                          </span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-indigo-800 border border-indigo-200 font-semibold">
+                            {m.careerCapital.verdictTag}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-700">
+                          可迁移 <strong>{m.careerCapital.transferability}/5</strong> · 背书{' '}
+                          <strong>{m.careerCapital.credentialPower}/5</strong> · 退路{' '}
+                          <strong>{m.careerCapital.optionality}/5</strong>
+                        </div>
+                        <p className="text-[11px] text-slate-600 leading-snug">
+                          {m.careerCapital.capitalSummary}
+                        </p>
                       </div>
                     )}
 

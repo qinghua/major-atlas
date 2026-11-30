@@ -174,7 +174,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     { id: 'signals', label: '现实风向标', icon: <Radio className="w-3.5 h-3.5" /> },
     {
       id: 'notebook',
-      label: '收藏笔记',
+      label: '规划笔记',
       icon: <BookmarkCheck className="w-3.5 h-3.5" />,
       badge: favoriteCount + noteCount,
     },

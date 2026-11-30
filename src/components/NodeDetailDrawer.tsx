@@ -18,6 +18,7 @@ import {
   TrendingUp,
   Clock,
   Award,
+  Layers,
 } from 'lucide-react';
 import {
   SelectedNode,
@@ -25,6 +26,9 @@ import {
   NodeType,
   EdgeStrength,
   TrendSignal,
+  CheapTestOutcome,
+  CheapTestRecord,
+  ABZSlotKey,
 } from '../types/graph';
 import {
   universityMap,
@@ -55,6 +59,7 @@ import {
 } from './MarketStatsCard';
 import { UniAdmissionCard } from './UniAdmissionCard';
 import { NodeSignalsCard } from './NodeSignalsCard';
+import { CareerCapitalCard, CheapTestCard } from './CareerLabCards';
 
 interface NodeDetailDrawerProps {
   selected: SelectedNode | null;
@@ -71,6 +76,26 @@ interface NodeDetailDrawerProps {
   onAddCompareUni?: (id: string) => void;
   onAddCompareMajor?: (id: string) => void;
   onAddCompareCareer?: (id: string) => void;
+  getCheapTestRecord?: (
+    type: 'major' | 'career',
+    id: string
+  ) => CheapTestRecord | undefined;
+  onSetCheapTestOutcome?: (
+    type: 'major' | 'career',
+    id: string,
+    outcome: CheapTestOutcome | null
+  ) => void;
+  onSaveCheapTestReflection?: (
+    type: 'major' | 'career',
+    id: string,
+    reflection: string
+  ) => void;
+  isNodeInAbzSlot?: (slotKey: ABZSlotKey, type: NodeType, id: string) => boolean;
+  onToggleNodeInAbzSlot?: (
+    slotKey: ABZSlotKey,
+    type: NodeType,
+    id: string
+  ) => void;
 }
 
 const VERDICT_STYLES: Record<string, string> = {
@@ -118,12 +143,19 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
   onAddCompareUni,
   onAddCompareMajor,
   onAddCompareCareer,
+  getCheapTestRecord,
+  onSetCheapTestOutcome,
+  onSaveCheapTestReflection,
+  isNodeInAbzSlot,
+  onToggleNodeInAbzSlot,
 }) => {
   const [draftNote, setDraftNote] = useState(noteText);
+  const [abzMenuOpen, setAbzMenuOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setDraftNote(noteText);
+    setAbzMenuOpen(false);
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
@@ -443,6 +475,22 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
           </div>
         )}
 
+        {/* Career Capital & Transferability (80,000 Hours inspired) */}
+        <CareerCapitalCard
+          capital={m.careerCapital}
+          subjectLabel="专业「职业资本」与可迁移性"
+        />
+
+        {/* Grade 10 Weekend Cheap Test */}
+        <CheapTestCard
+          nodeType="major"
+          nodeId={m.id}
+          test={m.cheapTest}
+          record={getCheapTestRecord?.('major', m.id)}
+          onSetOutcome={onSetCheapTestOutcome}
+          onSaveReflection={onSaveCheapTestReflection}
+        />
+
         {/* Courses & Traits */}
         <div className="grid grid-cols-1 gap-3">
           <div>
@@ -690,6 +738,22 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
             colorClass="bg-amber-500"
           />
         </div>
+
+        {/* Career Capital & Transferability */}
+        <CareerCapitalCard
+          capital={c.careerCapital}
+          subjectLabel="职业资本（可迁移度 / 退路宽度）"
+        />
+
+        {/* Grade 10 Weekend Cheap Test */}
+        <CheapTestCard
+          nodeType="career"
+          nodeId={c.id}
+          test={c.cheapTest}
+          record={getCheapTestRecord?.('career', c.id)}
+          onSetOutcome={onSetCheapTestOutcome}
+          onSaveReflection={onSaveCheapTestReflection}
+        />
 
         <div>
           <h3 className="text-xs font-semibold text-slate-500 mb-1.5">
@@ -1042,7 +1106,63 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
             {cfg.label}
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 relative">
+          {onToggleNodeInAbzSlot && isNodeInAbzSlot && (() => {
+            const inA = isNodeInAbzSlot('planA', selected.type, selected.id);
+            const inB = isNodeInAbzSlot('planB', selected.type, selected.id);
+            const inZ = isNodeInAbzSlot('planZ', selected.type, selected.id);
+            const activeSlots = [inA && 'A', inB && 'B', inZ && 'Z'].filter(
+              Boolean
+            );
+            return (
+              <div className="relative">
+                <button
+                  onClick={() => setAbzMenuOpen((v) => !v)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    activeSlots.length > 0
+                      ? 'bg-indigo-50 text-indigo-700 border-indigo-300'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                  title="放入我的 A/B/Z 弹性规划画布"
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  {activeSlots.length > 0
+                    ? `已在 ${activeSlots.join('/')}`
+                    : '加入A/B/Z'}
+                </button>
+                {abzMenuOpen && (
+                  <div className="absolute right-0 mt-1.5 w-44 rounded-xl bg-white border border-slate-200 shadow-xl p-1.5 z-50 space-y-1">
+                    {(
+                      [
+                        ['planA', 'Plan A · 冲刺理想线', inA],
+                        ['planB', 'Plan B · 高迁移备选', inB],
+                        ['planZ', 'Plan Z · 稳妥兜底网', inZ],
+                      ] as const
+                    ).map(([slotKey, label, active]) => (
+                      <button
+                        key={slotKey}
+                        onClick={() =>
+                          onToggleNodeInAbzSlot(
+                            slotKey,
+                            selected.type,
+                            selected.id
+                          )
+                        }
+                        className={`w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-semibold flex items-center justify-between transition ${
+                          active
+                            ? 'bg-indigo-50 text-indigo-800'
+                            : 'text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        <span>{label}</span>
+                        {active && <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
           <button
             onClick={() => onToggleFavorite(selected.type, selected.id)}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${

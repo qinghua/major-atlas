@@ -2,6 +2,8 @@ import { Major } from '../types/graph';
 import { MAJOR_PERSPECTIVES_MAP } from './majorPerspectives';
 import { MAJOR_REALITY_CHECK_MAP } from './majorRealityCheck';
 import { MAJOR_MARKET_STATS_MAP } from './majorMarketStats';
+import { MAJOR_CAREER_CAPITAL_MAP } from './careerCapitalMajors';
+import { MAJOR_CHEAP_TESTS_MAP } from './cheapTestsMajors';
 import { MAJORS_EXTRA_PART1 } from './majorsExtraPart1';
 import { MAJORS_EXTRA_PART2 } from './majorsExtraPart2';
 
@@ -1400,4 +1402,6 @@ export const MAJORS: Major[] = ALL_MAJORS_RAW.map((m) => ({
       }
     : undefined,
   marketStats: m.marketStats ?? MAJOR_MARKET_STATS_MAP[m.id],
+  careerCapital: m.careerCapital ?? MAJOR_CAREER_CAPITAL_MAP[m.id],
+  cheapTest: m.cheapTest ?? MAJOR_CHEAP_TESTS_MAP[m.id],
 }));

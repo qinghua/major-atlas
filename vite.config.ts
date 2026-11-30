@@ -46,6 +46,12 @@ export default defineConfig({
             './src/data/companyProfilesPart1.ts',
             './src/data/companyProfilesPart2.ts',
           ],
+          'data-career-lab': [
+            './src/data/careerCapitalMajors.ts',
+            './src/data/careerCapitalCareers.ts',
+            './src/data/cheapTestsMajors.ts',
+            './src/data/cheapTestsCareers.ts',
+          ],
         },
       },
     },
