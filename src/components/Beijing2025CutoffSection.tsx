@@ -20,6 +20,7 @@ interface Beijing2025CutoffSectionProps {
   onInspectNode: (node: SelectedNode) => void;
 }
 
+type RegionFilter = 'ALL' | 'BEIJING' | 'OUTSIDE';
 type SubjectFilter = 'ALL' | '物+化' | '不限' | '物理' | '史政';
 type TagFilter = 'ALL' | '普通主干' | '中外合办' | '提前批' | '医学';
 
@@ -27,6 +28,7 @@ export const Beijing2025CutoffSection: React.FC<
   Beijing2025CutoffSectionProps
 > = ({ targetScore, onInspectNode }) => {
   const [keyword, setKeyword] = useState('');
+  const [regionFilter, setRegionFilter] = useState<RegionFilter>('ALL');
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('ALL');
   const [tagFilter, setTagFilter] = useState<TagFilter>('ALL');
   const [onlyNearTarget, setOnlyNearTarget] = useState(false);
@@ -38,6 +40,8 @@ export const Beijing2025CutoffSection: React.FC<
       uniId: string;
       uniName: string;
       shortName: string;
+      city: string;
+      isLocal: boolean;
       tiers: string[];
       granularity: string;
       hasMajorCutoffs: boolean;
@@ -48,6 +52,10 @@ export const Beijing2025CutoffSection: React.FC<
     for (const rec of BEIJING_2025_CUTOFF_LIST) {
       const uni = universityMap.get(rec.universityId);
       if (!uni) continue;
+      const isLocal = uni.city.includes('北京');
+      if (regionFilter === 'BEIJING' && !isLocal) continue;
+      if (regionFilter === 'OUTSIDE' && isLocal) continue;
+
       for (const g of rec.groups) {
         if (subjectFilter !== 'ALL') {
           if (subjectFilter === '物+化' && !g.subjectReq.includes('物+化'))
@@ -61,7 +69,7 @@ export const Beijing2025CutoffSection: React.FC<
             continue;
           if (
             subjectFilter === '史政' &&
-            !/(历史|政治|政\+史)/.test(g.subjectReq)
+            !/(历史|政治|政\+史|政\/史)/.test(g.subjectReq)
           )
             continue;
         }
@@ -80,13 +88,15 @@ export const Beijing2025CutoffSection: React.FC<
         }
         if (q) {
           const hay =
-            `${uni.name} ${uni.shortName} ${g.groupCode} ${g.subjectReq} ${g.includedMajors} ${g.tag ?? ''}`.toLowerCase();
+            `${uni.name} ${uni.shortName} ${uni.city} ${g.groupCode} ${g.subjectReq} ${g.includedMajors} ${g.tag ?? ''}`.toLowerCase();
           if (!hay.includes(q)) continue;
         }
         list.push({
           uniId: uni.id,
           uniName: uni.name,
           shortName: uni.shortName,
+          city: uni.city,
+          isLocal,
           tiers: uni.tiers,
           granularity: rec.granularity,
           hasMajorCutoffs: Boolean(rec.majorCutoffs?.length),
@@ -97,7 +107,14 @@ export const Beijing2025CutoffSection: React.FC<
     }
 
     return list.sort((a, b) => b.group.minScore - a.group.minScore);
-  }, [keyword, subjectFilter, tagFilter, onlyNearTarget, targetScore]);
+  }, [
+    keyword,
+    regionFilter,
+    subjectFilter,
+    tagFilter,
+    onlyNearTarget,
+    targetScore,
+  ]);
 
   const totalGroups = useMemo(
     () =>
@@ -105,17 +122,19 @@ export const Beijing2025CutoffSection: React.FC<
     []
   );
 
+  const totalUnis = BEIJING_2025_CUTOFF_LIST.length;
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <Table2 className="w-4 h-4 text-emerald-600" />
-            二、2025 年在京 31 所重点高校专业组实录分数总表
+            二、2025 年全国 {totalUnis} 所重点高校在京专业组实录分数总表
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            覆盖图谱全部 <strong>31 所北京高校</strong> · 共{' '}
-            <strong>{totalGroups} 个 2025 真实专业组投档线</strong>（按最低分从高到低排序，点击校名可展开详情与分专业实录表；2026 年待 8–9 月录取后更新）。
+            覆盖图谱全部 <strong>{totalUnis} 所高校</strong>（京内 31 校 + 京外 79 校）· 共{' '}
+            <strong>{totalGroups} 个 2025 真实专业组投档线</strong>（按最低分从高到低排序，点校名可看详情与已公开分专业真分；南科大为 631 综评、西湖大学 2025 未在京投放普通批计划；2026 年待 8–9 月更新）。
           </p>
         </div>
         <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -125,13 +144,37 @@ export const Beijing2025CutoffSection: React.FC<
 
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+        {/* Region Switcher */}
+        <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200">
+          {(
+            [
+              ['ALL', '全部 110 校'],
+              ['BEIJING', '京内 31 校'],
+              ['OUTSIDE', '京外 79 校'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setRegionFilter(id)}
+              className={`px-2 py-1 rounded-md text-[11px] font-bold transition ${
+                regionFilter === id
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <div className="relative flex-1 min-w-[200px]">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder="搜高校 / 专业方向（如 计算机、临床、法学、中外合办）..."
+            placeholder="搜高校 / 城市 / 专业（如 上海、复旦、计算机、临床、中外合办）..."
             className="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-400"
           />
           {keyword && (
@@ -198,7 +241,7 @@ export const Beijing2025CutoffSection: React.FC<
 
       {/* Table */}
       <div className="border border-slate-200 rounded-xl overflow-hidden">
-        <div className="overflow-x-auto max-h-[460px] overflow-y-auto custom-scrollbar">
+        <div className="overflow-x-auto max-h-[500px] overflow-y-auto custom-scrollbar">
           <table className="w-full text-left border-collapse min-w-[740px]">
             <thead className="bg-slate-100/95 sticky top-0 z-10 text-[11px] text-slate-600 font-bold border-b border-slate-200">
               <tr>
@@ -252,7 +295,16 @@ export const Beijing2025CutoffSection: React.FC<
                             {row.uniName}
                           </button>
                           <div className="flex flex-wrap gap-1 mt-0.5">
-                            {row.tiers.slice(0, 2).map((t) => (
+                            <span
+                              className={`text-[10px] px-1 py-0.2 rounded font-semibold ${
+                                row.isLocal
+                                  ? 'bg-indigo-50 text-indigo-700'
+                                  : 'bg-slate-100 text-slate-500'
+                              }`}
+                            >
+                              {row.isLocal ? '京内' : row.city}
+                            </span>
+                            {row.tiers.slice(0, 1).map((t) => (
                               <span
                                 key={t}
                                 className="text-[10px] px-1 py-0.2 rounded bg-slate-100 text-slate-500"
@@ -307,7 +359,7 @@ export const Beijing2025CutoffSection: React.FC<
                           <div className="text-[10px] text-slate-500 mt-0.5">
                             {row.group.minRank
                               ? `北京第 ${row.group.minRank.toLocaleString()} 名`
-                              : '普通批投档线'}
+                              : row.group.batch}
                             {row.group.avgScore
                               ? ` · 均${row.group.avgScore}`
                               : ''}

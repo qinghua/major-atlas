@@ -1,4 +1,6 @@
 import { ProvinceCode } from '../types/graph';
+import { BEIJING_2025_CUTOFFS_EXTRA_1 } from './beijing2025CutoffsExtra1';
+import { BEIJING_2025_CUTOFFS_EXTRA_2 } from './beijing2025CutoffsExtra2';
 
 export interface AdmissionGroupRow {
   groupCode: string;
@@ -40,7 +42,10 @@ export interface UniversityYearCutoffRecord {
  * - 北京实行“3+3”综合改革，满分 750 分，2025 年实考约 6.54 万人，特控线 519 分，本科线 430 分。
  * - 仅录入 2025 年已公开可核对的真实专业组/分专业数据，不作估算凑数；2026 年数据待 2026 年 8–9 月录取结束后更新。
  */
-export const BEIJING_2025_CUTOFFS: Record<string, UniversityYearCutoffRecord> = {
+export const BEIJING_2025_CUTOFFS_LOCAL: Record<
+  string,
+  UniversityYearCutoffRecord
+> = {
   // 1. 清华大学
   tsinghua: {
     universityId: 'tsinghua',
@@ -1954,6 +1959,12 @@ export const BEIJING_2025_CUTOFFS: Record<string, UniversityYearCutoffRecord> = 
       },
     ],
   },
+};
+
+export const BEIJING_2025_CUTOFFS: Record<string, UniversityYearCutoffRecord> = {
+  ...BEIJING_2025_CUTOFFS_LOCAL,
+  ...BEIJING_2025_CUTOFFS_EXTRA_1,
+  ...BEIJING_2025_CUTOFFS_EXTRA_2,
 };
 
 export const BEIJING_2025_CUTOFF_LIST: UniversityYearCutoffRecord[] =

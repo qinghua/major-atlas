@@ -54,6 +54,10 @@ export default defineConfig({
           ],
           'data-provinces': [
             './src/data/beijingGaokaoData.ts',
+            './src/data/beijing2025Cutoffs.ts',
+            './src/data/beijing2025CutoffsExtra1.ts',
+            './src/data/beijing2025CutoffsExtra2.ts',
+            './src/data/universityAdmissionPortals.ts',
             './src/data/fujianGaokaoData.ts',
             './src/data/gradeStages.ts',
             './src/data/provinceProfiles.ts',

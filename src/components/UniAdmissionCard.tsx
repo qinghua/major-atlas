@@ -197,6 +197,11 @@ export const UniAdmissionCard: React.FC<{
           )}
 
           {tableTab === 'groups' ? (
+            cutoff2025.groups.length === 0 ? (
+              <div className="px-3 py-3 text-[11px] text-slate-600 leading-relaxed">
+                该校 2025 年在北京未设常规普通批投档线（如采取 631 综合评价或仅在部分试点省份招生），具体录取口径请见上方说明与官网本科招生网。
+              </div>
+            ) : (
             <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto custom-scrollbar">
               {cutoff2025.groups.map((g, idx) => (
                 <div
@@ -257,6 +262,7 @@ export const UniAdmissionCard: React.FC<{
                 </div>
               ))}
             </div>
+            )
           ) : (
             <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto custom-scrollbar">
               {cutoff2025.majorCutoffs!.map((m, idx) => {
@@ -485,7 +491,7 @@ export const MajorUniScoreLookupBar: React.FC<{
         </a>
       </div>
 
-      {cutoff2025 && (
+      {cutoff2025 && cutoff2025.groups.length > 0 && (
         <div className="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-emerald-950 space-y-1">
           <div className="font-bold">
             2025 {prov.name}实录参考（{chosenUni.shortName}）：
@@ -508,10 +514,11 @@ export const MajorUniScoreLookupBar: React.FC<{
         </div>
       )}
 
-      {!cutoff2025 && (
+      {(!cutoff2025 || cutoff2025.groups.length === 0) && (
         <p className="text-[10px] text-slate-500 leading-relaxed">
-          进入官网「历年分数」后筛选「{prov.name}」与「{majorName}」即可查看
-          2025 及往年官方实录分（2026 年分专业线将于 8–9 月录取结束后更新）。
+          {cutoff2025?.highlightNote
+            ? cutoff2025.highlightNote
+            : `进入官网「历年分数」后筛选「${prov.name}」与「${majorName}」即可查看 2025 及往年官方实录分（2026 年分专业线将于 8–9 月录取结束后更新）。`}
         </p>
       )}
     </div>
