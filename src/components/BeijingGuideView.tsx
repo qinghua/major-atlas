@@ -25,6 +25,7 @@ import {
   classifyBeijingMatchTier,
 } from '../data/beijingGaokaoData';
 import { SelectedNode, SubjectChoice, University } from '../types/graph';
+import { Beijing2025CutoffSection } from './Beijing2025CutoffSection';
 
 interface BeijingGuideViewProps {
   beijingTargetScore: number | null;
@@ -315,12 +316,18 @@ export const BeijingGuideView: React.FC<BeijingGuideViewProps> = ({
           </div>
         </div>
 
-        {/* Section 2: Beijing 3+3 Science Subject Combos */}
+        {/* Section 2: 2025 Real Beijing Cutoffs for All 31 Beijing Universities */}
+        <Beijing2025CutoffSection
+          targetScore={activeScore}
+          onInspectNode={onInspectNode}
+        />
+
+        {/* Section 3: Beijing 3+3 Science Subject Combos */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-4">
           <div>
             <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-teal-600" />
-              二、北京理科生「3+3 选科赋分」三大主流组合深度 PK
+              三、北京理科生「3+3 选科赋分」三大主流组合深度 PK
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               2024年起新高考全面实行“物+化捆绑”，北京偏理科生真正需要纠结的往往是第 3 科选「生物」「地理」还是「政治」
@@ -386,7 +393,7 @@ export const BeijingGuideView: React.FC<BeijingGuideViewProps> = ({
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-3.5">
             <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
-              三、北京考生独有升学红利通道（建议尽早提前了解！）
+              四、北京考生独有升学红利通道（建议尽早提前了解！）
             </h3>
             <div className="space-y-3">
               {BEIJING_SPECIAL_CHANNELS.map((ch) => (
@@ -419,7 +426,7 @@ export const BeijingGuideView: React.FC<BeijingGuideViewProps> = ({
             <div className="bg-white rounded-2xl border border-red-200 p-5 shadow-soft space-y-3">
               <h3 className="text-base font-extrabold text-red-900 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-red-600" />
-                四、北京「院校专业组」志愿 4 大经典避坑
+                五、北京「院校专业组」志愿 4 大经典避坑
               </h3>
               <div className="space-y-2.5">
                 {BEIJING_GROUP_TRAPS.map((trap) => (
@@ -437,7 +444,7 @@ export const BeijingGuideView: React.FC<BeijingGuideViewProps> = ({
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-3">
               <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-indigo-600" />
-                五、北京理科生 36 个月（高一→高三）关键时间轴
+                六、北京理科生 36 个月（高一→高三）关键时间轴
               </h3>
               <div className="space-y-3">
                 {BEIJING_36M_TIMELINE.map((t, idx) => (

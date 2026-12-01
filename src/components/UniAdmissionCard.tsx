@@ -6,6 +6,7 @@ import {
   Award,
   Layers,
   Building,
+  Table2,
 } from 'lucide-react';
 import { ProvinceCode, University } from '../types/graph';
 import { getOfficialScoreLookupUrl } from '../data/beijingGaokaoData';
@@ -16,6 +17,10 @@ import {
   PROVINCE_MAP,
 } from '../data/provinceProfiles';
 import { getUniversityAdmissionPortal } from '../data/universityAdmissionPortals';
+import {
+  AdmissionGroupRow,
+  getUniversityYearCutoff,
+} from '../data/beijing2025Cutoffs';
 
 const MATCH_BADGE = {
   冲: 'bg-rose-100 text-rose-800 border-rose-300',
@@ -23,17 +28,59 @@ const MATCH_BADGE = {
   保: 'bg-sky-100 text-sky-800 border-sky-300',
 };
 
+const GROUP_TAG_STYLE: Record<NonNullable<AdmissionGroupRow['tag']>, string> = {
+  普通: 'bg-slate-100 text-slate-600',
+  '王牌/实验班': 'bg-indigo-100 text-indigo-800',
+  中外合办: 'bg-violet-100 text-violet-800',
+  医学: 'bg-teal-100 text-teal-800',
+  提前批: 'bg-amber-100 text-amber-900',
+};
+
+function renderScoreDiffBadge(targetScore: number, minScore: number) {
+  const diff = targetScore - minScore;
+  if (diff >= 5) {
+    return (
+      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+        高于线 +{diff}
+      </span>
+    );
+  }
+  if (diff >= -5) {
+    return (
+      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+        {diff >= 0 ? `压线 +${diff}` : `可冲 ${diff}`}
+      </span>
+    );
+  }
+  return (
+    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
+      差 {Math.abs(diff)} 分
+    </span>
+  );
+}
+
 export const UniAdmissionCard: React.FC<{
   university: University;
   provinceCode?: ProvinceCode;
   targetScore?: number | null;
 }> = ({ university, provinceCode = 'beijing', targetScore }) => {
+  const [tableTab, setTableTab] = useState<'groups' | 'majors'>('groups');
+
+  useEffect(() => {
+    setTableTab('groups');
+  }, [university.id, provinceCode]);
+
   const adm = university.admission;
   const provAdm = getUniversityProvinceAdmission(university, provinceCode);
   if (!adm || !provAdm) return null;
 
   const prov = PROVINCE_MAP[provinceCode];
   const portal = getUniversityAdmissionPortal(university.id, university.name);
+  const cutoff2025 = getUniversityYearCutoff(university.id, provinceCode);
+  const hasMajorCutoffs = Boolean(
+    cutoff2025?.majorCutoffs && cutoff2025.majorCutoffs.length > 0
+  );
+
   const studentRank = targetScore
     ? estimateProvinceRankFromScore(provinceCode, targetScore)
     : null;
@@ -95,6 +142,191 @@ export const UniAdmissionCard: React.FC<{
         </div>
       </div>
 
+      {/* === 2025 Verified Beijing Admission Group & Major Cutoff Table === */}
+      {cutoff2025 && (
+        <div className="rounded-xl bg-white border border-emerald-200/90 overflow-hidden shadow-xs">
+          <div className="px-3 py-2.5 bg-emerald-50/70 border-b border-emerald-200/70 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <Table2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span className="text-xs font-extrabold text-emerald-950">
+                2025 年{prov.name}实录分数明细
+              </span>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">
+                {cutoff2025.granularity}
+              </span>
+            </div>
+            <span
+              className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-slate-400 border border-slate-200"
+              title="2026年实际录取线将于2026年8–9月录取结束后公布"
+            >
+              2026 待8–9月更新
+            </span>
+          </div>
+
+          {cutoff2025.highlightNote && (
+            <div className="px-3 py-2 text-[11px] text-slate-700 bg-slate-50/80 border-b border-slate-100 leading-relaxed">
+              {cutoff2025.highlightNote}
+            </div>
+          )}
+
+          {hasMajorCutoffs && (
+            <div className="px-3 pt-2 pb-1 flex items-center gap-1.5 bg-white">
+              <button
+                type="button"
+                onClick={() => setTableTab('groups')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                  tableTab === 'groups'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                院校专业组线 ({cutoff2025.groups.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setTableTab('majors')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                  tableTab === 'majors'
+                    ? 'bg-teal-600 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                已公开分专业真分 ({cutoff2025.majorCutoffs!.length})
+              </button>
+            </div>
+          )}
+
+          {tableTab === 'groups' ? (
+            <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto custom-scrollbar">
+              {cutoff2025.groups.map((g, idx) => (
+                <div
+                  key={`${g.groupCode}-${idx}`}
+                  className="px-3 py-2 flex items-start justify-between gap-2.5 hover:bg-slate-50/70 transition"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-xs font-extrabold text-slate-900">
+                        {g.groupCode}
+                      </span>
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        {g.subjectReq}
+                      </span>
+                      {g.tag && (
+                        <span
+                          className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${GROUP_TAG_STYLE[g.tag]}`}
+                        >
+                          {g.tag}
+                        </span>
+                      )}
+                      {g.batch !== '本科普通批' && (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                          {g.batch}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-snug">
+                      {g.includedMajors}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0 text-right space-y-0.5">
+                    <div className="text-sm font-extrabold text-indigo-950 leading-none">
+                      {g.minScore}
+                      <span className="text-[10px] font-semibold text-slate-500 ml-0.5">
+                        分
+                      </span>
+                    </div>
+                    {g.minRank && (
+                      <div className="text-[10px] text-slate-500">
+                        第 {g.minRank.toLocaleString()} 名
+                      </div>
+                    )}
+                    {(g.avgScore || g.maxScore) && (
+                      <div className="text-[10px] text-slate-400">
+                        {g.avgScore ? `均 ${g.avgScore}` : ''}
+                        {g.avgScore && g.maxScore ? ' · ' : ''}
+                        {g.maxScore ? `最高 ${g.maxScore}` : ''}
+                      </div>
+                    )}
+                    {targetScore && (
+                      <div className="pt-0.5">
+                        {renderScoreDiffBadge(targetScore, g.minScore)}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto custom-scrollbar">
+              {cutoff2025.majorCutoffs!.map((m, idx) => {
+                const refScore = m.minScore ?? m.avgScore;
+                return (
+                  <div
+                    key={`${m.majorName}-${idx}`}
+                    className="px-3 py-2 flex items-start justify-between gap-2.5 hover:bg-slate-50/70 transition"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="text-xs font-extrabold text-slate-900">
+                          {m.majorName}
+                        </span>
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-100">
+                          {m.subjectReq}
+                        </span>
+                      </div>
+                      {m.note && (
+                        <p className="text-[11px] text-slate-500 leading-snug">
+                          {m.note}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="shrink-0 text-right space-y-0.5">
+                      {m.minScore ? (
+                        <div className="text-sm font-extrabold text-teal-900 leading-none">
+                          {m.minScore}
+                          <span className="text-[10px] font-semibold text-slate-500 ml-0.5">
+                            分起
+                          </span>
+                        </div>
+                      ) : m.avgScore ? (
+                        <div className="text-sm font-extrabold text-teal-900 leading-none">
+                          均{m.avgScore}
+                          <span className="text-[10px] font-semibold text-slate-500 ml-0.5">
+                            分
+                          </span>
+                        </div>
+                      ) : null}
+                      {m.minRank && (
+                        <div className="text-[10px] text-slate-500">
+                          第 {m.minRank.toLocaleString()} 名
+                        </div>
+                      )}
+                      {m.maxScore && (
+                        <div className="text-[10px] text-slate-400">
+                          最高 {m.maxScore} 分
+                        </div>
+                      )}
+                      {targetScore && refScore && (
+                        <div className="pt-0.5">
+                          {renderScoreDiffBadge(targetScore, refScore)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="px-3 py-1.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-500 flex flex-wrap items-center justify-between gap-1">
+            <span>来源：{cutoff2025.sourceLabel}</span>
+            <span>正式志愿填报请以考试院目录为准</span>
+          </div>
+        </div>
+      )}
+
       {/* Intra-school Major Spread Warning */}
       <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs space-y-1">
         <div className="flex items-center justify-between gap-2">
@@ -122,7 +354,7 @@ export const UniAdmissionCard: React.FC<{
       <div className="p-3 rounded-xl bg-white border border-indigo-200/90 space-y-2">
         <div className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
           <Building className="w-3.5 h-3.5 text-indigo-600" />
-          官方分专业历年录取分查询入口
+          官方本科招生网与考试院核对入口
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -172,8 +404,8 @@ export const UniAdmissionCard: React.FC<{
         <p className="text-[11px] text-slate-500 leading-relaxed">
           以上均为官方域名入口。进入「{university.shortName}本科招生网」的
           <strong>历年分数 / 录取查询</strong>栏目，按「{prov.name}
-          」筛选即可查阅 2025 年及往年各专业实际录取分（2026
-          年分专业线将于 2026 年 8–9 月录取结束后发布）。
+          」筛选可进一步核对全量细目（2026 年分专业线将于 2026 年 8–9
+          月录取结束后发布）。
           {portal.note ? ` ${portal.note}。` : ''}
         </p>
       </div>
@@ -210,12 +442,13 @@ export const MajorUniScoreLookupBar: React.FC<{
   const chosenUni =
     universities.find((u) => u.id === selectedUniId) ?? universities[0];
   const portal = getUniversityAdmissionPortal(chosenUni.id, chosenUni.name);
+  const cutoff2025 = getUniversityYearCutoff(chosenUni.id, provinceCode);
 
   return (
     <div className="mt-3 p-3 rounded-xl bg-gradient-to-br from-indigo-50/60 via-white to-slate-50 border border-indigo-200/80 space-y-2">
       <div className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
         <Building className="w-3.5 h-3.5 text-indigo-600" />
-        去目标高校官方招生网查「{majorName}」分省真分
+        查看目标高校「{majorName}」{prov.name}历年实录分与官网
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -252,10 +485,35 @@ export const MajorUniScoreLookupBar: React.FC<{
         </a>
       </div>
 
-      <p className="text-[10px] text-slate-500 leading-relaxed">
-        进入官网「历年分数」后筛选「{prov.name}」与「{majorName}」即可查看
-        2025 及往年官方实录分（2026 年分专业线将于 8–9 月录取结束后更新）。
-      </p>
+      {cutoff2025 && (
+        <div className="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-emerald-950 space-y-1">
+          <div className="font-bold">
+            2025 {prov.name}实录参考（{chosenUni.shortName}）：
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {cutoff2025.groups.slice(0, 4).map((g, i) => (
+              <span
+                key={`${g.groupCode}-${i}`}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-emerald-200 text-[10px] font-semibold text-slate-800"
+              >
+                <span className="text-indigo-700">{g.groupCode}</span>
+                <span className="text-slate-400">({g.subjectReq})</span>
+                <strong className="text-emerald-800">{g.minScore}分</strong>
+              </span>
+            ))}
+          </div>
+          <div className="text-[10px] text-emerald-800/80">
+            点击上方「{chosenUni.name}」标签可展开该校全部专业组及分专业实录明细表。
+          </div>
+        </div>
+      )}
+
+      {!cutoff2025 && (
+        <p className="text-[10px] text-slate-500 leading-relaxed">
+          进入官网「历年分数」后筛选「{prov.name}」与「{majorName}」即可查看
+          2025 及往年官方实录分（2026 年分专业线将于 8–9 月录取结束后更新）。
+        </p>
+      )}
     </div>
   );
 };
