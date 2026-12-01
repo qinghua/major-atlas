@@ -1,11 +1,16 @@
 import type { UniversityYearCutoffRecord } from './beijing2025Cutoffs';
+import { BEIJING_2026_CUTOFFS_EXTRA_1 } from './beijing2026CutoffsExtra1';
+import { BEIJING_2026_CUTOFFS_EXTRA_2 } from './beijing2026CutoffsExtra2';
 
 /**
- * 2026 年北京市高考核心 44 所高校官方真实投档线（覆盖全部 31 所北京高校 + 13 所顶尖 C9/985）
+ * 2026 年北京市高考全量 110 所覆盖高校官方真实投档线（京内 31 校 + 京外 79 校）
  * 数据口径：2026 年 7 月 20 日北京教育考试院（bjeea.cn）正式公布的《2026年北京市高招本科普通批/提前批录取投档线》及高校官方公告
  * 说明：2026 年北京实考约 7.12 万人，特控线 521 分，本科线 429 分；600 分以上累计 12,682 人（占 17.8%）。
  */
-export const BEIJING_2026_CUTOFFS: Record<string, UniversityYearCutoffRecord> = {
+export const BEIJING_2026_CUTOFFS_CORE: Record<
+  string,
+  UniversityYearCutoffRecord
+> = {
   // === 全部 31 所北京高校（2026 bjeea.cn 官方实录）===
   tsinghua: {
     universityId: 'tsinghua',
@@ -1733,6 +1738,12 @@ export const BEIJING_2026_CUTOFFS: Record<string, UniversityYearCutoffRecord> = 
       },
     ],
   },
+};
+
+export const BEIJING_2026_CUTOFFS: Record<string, UniversityYearCutoffRecord> = {
+  ...BEIJING_2026_CUTOFFS_CORE,
+  ...BEIJING_2026_CUTOFFS_EXTRA_1,
+  ...BEIJING_2026_CUTOFFS_EXTRA_2,
 };
 
 export const BEIJING_2026_CUTOFF_LIST: UniversityYearCutoffRecord[] =

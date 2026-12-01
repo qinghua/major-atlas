@@ -142,9 +142,9 @@ export const Beijing2025CutoffSection: React.FC<
           <p className="text-xs text-slate-500 mt-0.5">
             {yearMode === 2026 ? (
               <>
-                当前查看 <strong>2026 年最新官方实录</strong>（来源：bjeea.cn 2026-07-20 投档线，已收录{' '}
-                <strong>{count2026Unis} 所核心高校</strong>：全 31 所北京高校 + 13 所顶尖 C9/985，共{' '}
-                <strong>{totalGroups} 个专业组</strong>）；切换到「2025 全量」可查看全部 110 校完整记录。
+                当前查看 <strong>2026 年全量官方实录</strong>（来源：bjeea.cn 2026-07-20 投档线，覆盖图谱全部{' '}
+                <strong>{count2026Unis} 所高校</strong>：京内 31 校 + 京外 79 校，共{' '}
+                <strong>{totalGroups} 个专业组</strong>；上科大/南科大走综评、西湖大学未在京统招）；可一键切换「2025 全量」对比两年变化。
               </>
             ) : (
               <>
