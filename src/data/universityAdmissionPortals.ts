@@ -208,24 +208,3 @@ export function getUniversityAdmissionPortal(
     }
   );
 }
-
-export type ScoreQueryYear = '2025' | '2026';
-
-/**
- * 构造「年份 + 省份 + 高校 + 可选专业」的一键精准查分搜索链接（直达权威汇总与官网公告）
- */
-export function getMajorScoreSearchUrl(params: {
-  provinceName: string;
-  universityName: string;
-  majorName?: string;
-  year: ScoreQueryYear;
-}): string {
-  const parts = [
-    params.year,
-    params.provinceName,
-    params.universityName,
-    params.majorName ? params.majorName : '各专业',
-    '录取分数线 位次',
-  ];
-  return `https://www.baidu.com/s?wd=${encodeURIComponent(parts.join(' '))}`;
-}

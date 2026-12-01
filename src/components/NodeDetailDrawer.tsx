@@ -282,18 +282,6 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
             university={u}
             provinceCode={provinceCode}
             targetScore={targetScore}
-            availableMajors={[
-              ...flagshipMajors.map((m) => ({
-                id: m.id,
-                name: m.name,
-                isFlagship: true,
-              })),
-              ...otherMajors.map((m) => ({
-                id: m.id,
-                name: m.name,
-                isFlagship: false,
-              })),
-            ]}
           />
         )}
 
