@@ -104,7 +104,7 @@ export const BeijingGuideView: React.FC<BeijingGuideViewProps> = ({
                 北京偏理科考生 · 位次换算、冲稳保雷达与升学红利攻略
               </h2>
               <p className="text-xs lg:text-sm text-indigo-100 leading-relaxed">
-                基于北京教育考试院 2024–2025 公开一分一段与核心院校专业组投档线（2025 实考约 6.54 万人 · 特控线 519 分 · 本科线 430 分），帮北京考生家庭把抽象分数变成清晰的位次坐标与行动路线。
+                基于北京教育考试院（bjeea.cn）2025–2026 官方一分一段与核心院校专业组投档线（2026 实考约 7.12 万人 · 特控线 521 分 · 本科线 429 分；2025 实考约 6.54 万人 · 特控线 519 分），帮北京考生家庭把抽象分数变成清晰的位次坐标与行动路线。
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

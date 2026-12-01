@@ -1,6 +1,7 @@
 import { ProvinceCode } from '../types/graph';
 import { BEIJING_2025_CUTOFFS_EXTRA_1 } from './beijing2025CutoffsExtra1';
 import { BEIJING_2025_CUTOFFS_EXTRA_2 } from './beijing2025CutoffsExtra2';
+import { BEIJING_2026_CUTOFFS } from './beijing2026Cutoffs';
 
 export interface AdmissionGroupRow {
   groupCode: string;
@@ -27,7 +28,7 @@ export interface MajorCutoffRow {
 export interface UniversityYearCutoffRecord {
   universityId: string;
   provinceCode: ProvinceCode;
-  year: 2025;
+  year: 2025 | 2026;
   granularity: '专业组+代表分专业' | '院校专业组';
   sourceLabel: string;
   highlightNote?: string;
@@ -1978,4 +1979,20 @@ export function getUniversityYearCutoff(
     return BEIJING_2025_CUTOFFS[universityId] ?? null;
   }
   return null;
+}
+
+export function getUniversityCutoffsByProvince(
+  universityId: string,
+  provinceCode: ProvinceCode
+): {
+  year2026: UniversityYearCutoffRecord | null;
+  year2025: UniversityYearCutoffRecord | null;
+} {
+  if (provinceCode === 'beijing') {
+    return {
+      year2026: BEIJING_2026_CUTOFFS[universityId] ?? null,
+      year2025: BEIJING_2025_CUTOFFS[universityId] ?? null,
+    };
+  }
+  return { year2026: null, year2025: null };
 }

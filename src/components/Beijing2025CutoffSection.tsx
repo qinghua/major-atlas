@@ -11,6 +11,7 @@ import {
   AdmissionGroupRow,
   BEIJING_2025_CUTOFF_LIST,
 } from '../data/beijing2025Cutoffs';
+import { BEIJING_2026_CUTOFF_LIST } from '../data/beijing2026Cutoffs';
 import { universityMap } from '../data/graphEngine';
 import { getUniversityAdmissionPortal } from '../data/universityAdmissionPortals';
 import { SelectedNode } from '../types/graph';
@@ -20,6 +21,7 @@ interface Beijing2025CutoffSectionProps {
   onInspectNode: (node: SelectedNode) => void;
 }
 
+type YearMode = 2026 | 2025;
 type RegionFilter = 'ALL' | 'BEIJING' | 'OUTSIDE';
 type SubjectFilter = 'ALL' | '物+化' | '不限' | '物理' | '史政';
 type TagFilter = 'ALL' | '普通主干' | '中外合办' | '提前批' | '医学';
@@ -27,12 +29,16 @@ type TagFilter = 'ALL' | '普通主干' | '中外合办' | '提前批' | '医学
 export const Beijing2025CutoffSection: React.FC<
   Beijing2025CutoffSectionProps
 > = ({ targetScore, onInspectNode }) => {
+  const [yearMode, setYearMode] = useState<YearMode>(2026);
   const [keyword, setKeyword] = useState('');
   const [regionFilter, setRegionFilter] = useState<RegionFilter>('ALL');
   const [subjectFilter, setSubjectFilter] = useState<SubjectFilter>('ALL');
   const [tagFilter, setTagFilter] = useState<TagFilter>('ALL');
   const [onlyNearTarget, setOnlyNearTarget] = useState(false);
   const [expandedUniId, setExpandedUniId] = useState<string | null>(null);
+
+  const activeList =
+    yearMode === 2026 ? BEIJING_2026_CUTOFF_LIST : BEIJING_2025_CUTOFF_LIST;
 
   const flatRows = useMemo(() => {
     const q = keyword.trim().toLowerCase();
@@ -49,7 +55,7 @@ export const Beijing2025CutoffSection: React.FC<
       group: AdmissionGroupRow;
     }[] = [];
 
-    for (const rec of BEIJING_2025_CUTOFF_LIST) {
+    for (const rec of activeList) {
       const uni = universityMap.get(rec.universityId);
       if (!uni) continue;
       const isLocal = uni.city.includes('北京');
@@ -108,6 +114,7 @@ export const Beijing2025CutoffSection: React.FC<
 
     return list.sort((a, b) => b.group.minScore - a.group.minScore);
   }, [
+    activeList,
     keyword,
     regionFilter,
     subjectFilter,
@@ -117,29 +124,74 @@ export const Beijing2025CutoffSection: React.FC<
   ]);
 
   const totalGroups = useMemo(
-    () =>
-      BEIJING_2025_CUTOFF_LIST.reduce((sum, r) => sum + r.groups.length, 0),
-    []
+    () => activeList.reduce((sum, r) => sum + r.groups.length, 0),
+    [activeList]
   );
 
-  const totalUnis = BEIJING_2025_CUTOFF_LIST.length;
+  const count2026Unis = BEIJING_2026_CUTOFF_LIST.length;
+  const count2025Unis = BEIJING_2025_CUTOFF_LIST.length;
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-soft space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <Table2 className="w-4 h-4 text-emerald-600" />
-            二、2025 年全国 {totalUnis} 所重点高校在京专业组实录分数总表
+            二、2026 / 2025 年全国重点高校在京专业组实录分数总表
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            覆盖图谱全部 <strong>{totalUnis} 所高校</strong>（京内 31 校 + 京外 79 校）· 共{' '}
-            <strong>{totalGroups} 个 2025 真实专业组投档线</strong>（按最低分从高到低排序，点校名可看详情与已公开分专业真分；南科大为 631 综评、西湖大学 2025 未在京投放普通批计划；2026 年待 8–9 月更新）。
+            {yearMode === 2026 ? (
+              <>
+                当前查看 <strong>2026 年最新官方实录</strong>（来源：bjeea.cn 2026-07-20 投档线，已收录{' '}
+                <strong>{count2026Unis} 所核心高校</strong>：全 31 所北京高校 + 13 所顶尖 C9/985，共{' '}
+                <strong>{totalGroups} 个专业组</strong>）；切换到「2025 全量」可查看全部 110 校完整记录。
+              </>
+            ) : (
+              <>
+                当前查看 <strong>2025 年全量官方实录</strong>（覆盖图谱全部{' '}
+                <strong>{count2025Unis} 所高校</strong>：京内 31 校 + 京外 79 校，共{' '}
+                <strong>{totalGroups} 个专业组</strong>，含部分已公开分专业实录分）。
+              </>
+            )}
           </p>
         </div>
-        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-          当前命中 {flatRows.length} 个专业组
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button
+              type="button"
+              onClick={() => {
+                setYearMode(2026);
+                setExpandedUniId(null);
+              }}
+              className={`px-3 py-1 rounded-lg text-xs font-extrabold transition ${
+                yearMode === 2026
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              2026 最新 ({count2026Unis}校)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setYearMode(2025);
+                setExpandedUniId(null);
+              }}
+              className={`px-3 py-1 rounded-lg text-xs font-extrabold transition ${
+                yearMode === 2025
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              2025 全量 ({count2025Unis}校)
+            </button>
+          </div>
+
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+            命中 {flatRows.length} 个专业组
+          </span>
+        </div>
       </div>
 
       {/* Filter Bar */}
@@ -148,9 +200,9 @@ export const Beijing2025CutoffSection: React.FC<
         <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200">
           {(
             [
-              ['ALL', '全部 110 校'],
+              ['ALL', yearMode === 2026 ? `全部 ${count2026Unis} 校` : `全部 ${count2025Unis} 校`],
               ['BEIJING', '京内 31 校'],
-              ['OUTSIDE', '京外 79 校'],
+              ['OUTSIDE', yearMode === 2026 ? `京外 ${count2026Unis - 31} 校` : '京外 79 校'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -174,7 +226,7 @@ export const Beijing2025CutoffSection: React.FC<
             type="text"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder="搜高校 / 城市 / 专业（如 上海、复旦、计算机、临床、中外合办）..."
+            placeholder="搜高校 / 城市 / 专业（如 上海、北邮、计算机、临床、中外合办）..."
             className="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-indigo-400"
           />
           {keyword && (
@@ -247,7 +299,9 @@ export const Beijing2025CutoffSection: React.FC<
               <tr>
                 <th className="py-2.5 px-3">高校</th>
                 <th className="py-2.5 px-2.5">专业组 / 选科</th>
-                <th className="py-2.5 px-2.5">2025 最低分 / 市排名</th>
+                <th className="py-2.5 px-2.5">
+                  {yearMode} 最低分 / 市排名
+                </th>
                 <th className="py-2.5 px-3">包含核心专业方向</th>
                 <th className="py-2.5 px-3 text-right">操作</th>
               </tr>
@@ -259,19 +313,19 @@ export const Beijing2025CutoffSection: React.FC<
                     colSpan={5}
                     className="py-8 text-center text-slate-400 text-xs"
                   >
-                    当前筛选条件下无匹配专业组，可清空搜索词或放宽分差范围。
+                    当前筛选条件下无匹配专业组，可清空搜索词或切换年份查看。
                   </td>
                 </tr>
               ) : (
                 flatRows.map((row, idx) => {
-                  const rec = BEIJING_2025_CUTOFF_LIST.find(
+                  const rec = activeList.find(
                     (r) => r.universityId === row.uniId
                   );
                   const portal = getUniversityAdmissionPortal(
                     row.uniId,
                     row.uniName
                   );
-                  const rowKey = `${row.uniId}-${row.group.groupCode}-${idx}`;
+                  const rowKey = `${yearMode}-${row.uniId}-${row.group.groupCode}-${idx}`;
                   const isExpanded = expandedUniId === rowKey;
                   const diff =
                     targetScore !== null
@@ -362,6 +416,8 @@ export const Beijing2025CutoffSection: React.FC<
                               : row.group.batch}
                             {row.group.avgScore
                               ? ` · 均${row.group.avgScore}`
+                              : row.group.maxScore
+                              ? ` · 最高${row.group.maxScore}`
                               : ''}
                           </div>
                         </td>
@@ -404,7 +460,7 @@ export const Beijing2025CutoffSection: React.FC<
                         <tr className="bg-teal-50/40">
                           <td colSpan={5} className="px-4 py-2.5">
                             <div className="text-[11px] font-bold text-teal-900 mb-1.5">
-                              {row.uniName} · 2025 年已公开代表分专业实录分（北京）
+                              {row.uniName} · {yearMode} 年已公开代表分专业实录分（北京）
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                               {rec.majorCutoffs.map((mc, mIdx) => (
@@ -449,7 +505,7 @@ export const Beijing2025CutoffSection: React.FC<
       </div>
 
       <p className="text-[11px] text-slate-400 leading-relaxed">
-        数据口径：2025 年北京教育考试院本科普通批/提前批投档线及各高校官方本科招生网公开数据；2026 年实际录取线待 2026 年 8–9 月录取结束后更新。正式填报志愿请务必结合当年北京教育考试院《招生专业目录》核对专业组代码。
+        数据口径：北京教育考试院（bjeea.cn）2026 年 7 月及 2025 年官方本科普通批/提前批投档线与高校官方本科招生网公开统计。正式填报志愿请务必结合当年北京教育考试院《招生专业目录》核对专业组代码。
       </p>
     </div>
   );

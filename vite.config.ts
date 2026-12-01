@@ -54,6 +54,7 @@ export default defineConfig({
           ],
           'data-provinces': [
             './src/data/beijingGaokaoData.ts',
+            './src/data/beijing2026Cutoffs.ts',
             './src/data/beijing2025Cutoffs.ts',
             './src/data/beijing2025CutoffsExtra1.ts',
             './src/data/beijing2025CutoffsExtra2.ts',

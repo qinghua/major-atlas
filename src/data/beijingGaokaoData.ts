@@ -9,8 +9,10 @@ export interface BeijingScoreAnchor {
   pct2025: string; // 约占全市参考人数百分比
 }
 
+export const BEIJING_2026_TOTAL_CANDIDATES = 71200;
 export const BEIJING_2025_TOTAL_CANDIDATES = 65400;
 export const BEIJING_LINES = {
+  year2026: { total: 71200, specialLine: 521, undergradLine: 429 },
   year2025: { total: 65400, specialLine: 519, undergradLine: 430 },
   year2024: { total: 55900, specialLine: 523, undergradLine: 434 },
 };
