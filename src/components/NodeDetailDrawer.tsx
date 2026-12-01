@@ -64,7 +64,10 @@ import {
   MajorMarketStatsCard,
   CareerMarketStatsCard,
 } from './MarketStatsCard';
-import { UniAdmissionCard } from './UniAdmissionCard';
+import {
+  UniAdmissionCard,
+  MajorUniScoreLookupBar,
+} from './UniAdmissionCard';
 import { NodeSignalsCard } from './NodeSignalsCard';
 import { CareerCapitalCard, CheapTestCard } from './CareerLabCards';
 
@@ -279,6 +282,18 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
             university={u}
             provinceCode={provinceCode}
             targetScore={targetScore}
+            availableMajors={[
+              ...flagshipMajors.map((m) => ({
+                id: m.id,
+                name: m.name,
+                isFlagship: true,
+              })),
+              ...otherMajors.map((m) => ({
+                id: m.id,
+                name: m.name,
+                isFlagship: false,
+              })),
+            ]}
           />
         )}
 
@@ -660,6 +675,19 @@ export const NodeDetailDrawer: React.FC<NodeDetailDrawerProps> = ({
               </button>
             ))}
           </div>
+
+          {!stage.hideGaokaoInputs && (
+            <MajorUniScoreLookupBar
+              majorName={m.name}
+              provinceCode={provinceCode}
+              universities={uniList.map(({ uni, isFlagship }) => ({
+                id: uni.id,
+                name: uni.name,
+                shortName: uni.shortName,
+                isFlagship,
+              }))}
+            />
+          )}
         </div>
       </div>
     );
